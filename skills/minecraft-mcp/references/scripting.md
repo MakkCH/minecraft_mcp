@@ -35,7 +35,7 @@ Use `mcp.mainThread(fn)` for game-thread mutations and consistent snapshots of r
 
 Simple getters can be read directly when a changing value is acceptable. Check the called API's thread requirements. Group related short mutations into one callback. Keep navigation polling, mining completion, I/O and expensive computation outside it. Use `Client.waitTick(n)` in the task script to yield between observations, never inside a main-thread callback.
 
-The helper captures the callback's result or error and dispatches through `Client.runOnMainThread(..., true, 5000)`. The final argument sets a 5,000-millisecond watchdog limit for the main-thread lock. The MCP tool wait deadline is separate. See the [JsMacros implementation](https://github.com/grepsedawk/JsMacros/blob/v2.2.1/src/client/java/xyz/wagyourtail/jsmacros/client/api/library/impl/FClient.java).
+The helper captures the callback's result or error and dispatches through `Client.runOnMainThread(..., true, 5000)`. The final argument sets a 5,000-millisecond watchdog limit for the main-thread lock. The MCP tool wait deadline is separate. See the [JsMacros implementation](https://github.com/JsMacrosCE/JsMacros/blob/0cff1a8/common/src/main/java/com/jsmacrosce/jsmacros/client/api/library/impl/FClient.java).
 
 The native **one-argument** `Client.runOnMainThread(...)` is fire-and-forget. If the originating script keeps the GraalJS context occupied, the main thread waits for that same context until the watchdog closes it. Raw Java `Thread.sleep`, futures/latches and JS busy loops do not release this lock. `methodToJavaAsync` is not a substitute: it moves execution to a worker instead of keeping the operation on the game thread. Do not fix watchdog errors by increasing the timeout or disabling it. Split long work and use the waiting helper.
 
@@ -46,9 +46,9 @@ The native **one-argument** `Client.runOnMainThread(...)` is fire-and-forget. If
 Use it for singleplayer server-world operations. Keep callbacks short, and do not wait for the client thread inside them. The helper releases the GraalJS context lock while waiting for the server callback.
 
 ```js
-const time = mcp.serverThread(() =>
-  Client.getMinecraft().getSingleplayerServer().overworld().getGameTime());
-console.log(time);
+const player = mcp.mainThread(() => Player.getPlayer());
+const serverX = mcp.serverThread(() => player.asServerEntity().getX());
+console.log(serverX);
 ```
 
 ## Lifetimes

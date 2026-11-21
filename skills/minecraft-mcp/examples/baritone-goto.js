@@ -13,6 +13,7 @@ const goal = y === undefined
 mcp.mainThread(() => {
   if (!Player.getPlayer()) throw new Error('No world loaded');
   if (nav.isActive()) throw new Error('Another custom goal is active');
+  // The process is shared. Release this goal when its task ends.
   mcp.track(nav, 'onLostControl');
   nav.setGoalAndPath(goal);
 });

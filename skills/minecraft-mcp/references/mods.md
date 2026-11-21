@@ -1,25 +1,24 @@
-# Discover and call installed mods
+# Look up game and mod APIs
 
-Use the same path for every mod: installed metadata → public API signatures → direct Java interop. Cache useful versioned signatures in the task workspace; search them with `rg` instead of repeatedly dumping all classes.
+Run [discover-mods.js](../scripts/discover-mods.js) to list installed mods. Pass `args: {modId: "minecraft"}` for the game version and loader, or a mod ID for its version and JAR paths. Choose the reference for the object your script calls.
 
-On Fabric, identify the running game through `Client.getMod('minecraft').getVersion()`; `Client.mcVersion()` can return a launcher label such as `Fabric` in development. Get the instance directory from `Java.type('net.fabricmc.loader.api.FabricLoader').getInstance().getGameDir()`. Minecraft's JAR can live outside that directory in a shared launcher cache; inspect the `minecraft` mod container's origin instead of guessing a launcher path.
+## JsMacrosCE helpers and events
 
-1. Run [discover-mods.js](../scripts/discover-mods.js) to list IDs and versions. `Client.isModLoaded(id)` is a cheap availability check. Pass `args: {modId: "jsmacros"}` to inspect one mod; on Fabric the script also returns official source links and local JAR paths.
-2. List classes with `jar tf '/path/mod.jar'`. Search for the feature name or an API package, then inspect a candidate with `javap -classpath '/path/mod.jar' -public package.name.ClassName`. Prefer public interfaces over obfuscated implementation classes. If types are missing, add the actual dependency JARs to the classpath; do not guess names from an older release.
-3. Inspect a small live signature subset if needed:
+Download the devkit ZIP for the installed CE build from its GitHub release. The builds used by MCP 0.5.1 both report `2.0.0` in mod metadata. Use the CE JAR filename or its download record to identify the build.
 
-```js
-const Api = Java.type('baritone.api.IBaritone'); // replace with the discovered class
-console.log(Java.from(Api.class.getMethods())
-  .filter(m => /Process|Behavior/.test(String(m.getName()))).map(String));
+| CE build | Where to look after extracting the devkit |
+| --- | --- |
+| [2.0.0-beta.6](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-beta.6) | Choose the ZIP for the Minecraft version, then open `typescript/headers/`. |
+| [2.0.0-dev-0cff1a8](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-dev-0cff1a8) | The single ZIP contains `<Minecraft version>/typescript/headers/`. Use `26.1.2/` for the 26.1 group. |
+
+For example, to look up `World.getBlock`, run this in the selected headers directory and follow the return type to its helper declaration.
+
+```sh
+rg -n 'function getBlock\(' -g 'JsMacros*.d.ts'
 ```
 
-4. Use `Java.type(className)` to call the API directly. For short game-thread operations use `mcp.mainThread(() => ...)`. Some mods expose commands or configuration as their supported interface.
+## Raw Minecraft and installed mods
 
-Check thread requirements and cleanup scope in source matching the loaded version, or inspect the installed implementation with `javap -c`. If a mod has no suitable cleanup method, keep the action within the lifetime of the script.
+For a raw Minecraft object returned by `getRaw()` or `Client.getMinecraft()`, use mappings for the running game version. NeoForge and Minecraft 26.1+ expose Mojang names. On 1.21.x Fabric, match the declaring class and parameter types to the intermediary name. [Example mapping for Minecraft 1.21.8](https://mappings.dev/1.21.8/net/minecraft/client/Minecraft.html)
 
-## Baritone example
-
-[baritone-goto.js](../examples/baritone-goto.js) takes integer `x` and `z`, plus an optional `y` for an exact destination. It tracks the custom goal process and waits until the player's feet reach the goal. Run it with the default `keep_alive: false`.
-
-Baritone reuses its process objects. Finish or stop the previous task before reusing its process so old cleanup cannot cancel new work. Its `IPathingBehavior.forceCancel()` interrupts the current path and signals every registered process on that Baritone instance to relinquish control.
+For another mod, use its versioned API documentation or inspect the JAR returned by discovery. `jar tf mod.jar` lists classes and `javap -classpath mod.jar -public package.ClassName` shows callable signatures. Consult the matching source when thread requirements or cleanup behavior matter.
