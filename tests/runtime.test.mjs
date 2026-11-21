@@ -165,12 +165,18 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
       const capabilities=JSON.parse(api.output);
       for(const key of ['mining','building','goal','commands']) assert.equal(capabilities[key],true);
     }
-    const capture=await call('screenshot');
-    const image=capture.content.find(c=>c.type==='image');
-    assert.equal(image.mimeType,'image/jpeg');
-    const jpeg=Buffer.from(image.data,'base64');
-    assert.deepEqual([...jpeg.subarray(0,3)],[255,216,255]);
-    assert.deepEqual([...jpeg.subarray(-2)],[255,217]);
+    const folder = await mkdtemp(join(tmpdir(), 'mcp-screenshot-'));
+    try {
+      const file = join(folder, 'captures', 'view.jpg');
+      const capture = await call('screenshot', {file});
+      const image = capture.content.find(c => c.type === 'image');
+      assert.equal(image.mimeType, 'image/jpeg');
+      const jpeg = Buffer.from(image.data, 'base64');
+      assert.deepEqual([...jpeg.subarray(0,3)], [255,216,255]);
+      assert.deepEqual([...jpeg.subarray(-2)], [255,217]);
+      assert.equal(capture.content.find(c => c.type === 'text').text, file);
+      assert.deepEqual(await readFile(file), jpeg);
+    } finally { await rm(folder, {recursive:true, force:true}); }
   } finally {
     // Close any retained tasks left behind if an assertion failed.
     for(const task of tasks) await call('stop',{task});

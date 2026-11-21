@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import pkg from '../package.json' with { type: 'json' };
 
 // JSON-RPC already constrains nested values to JSON. Preserve all object keys
@@ -68,11 +68,19 @@ export function createMcpServer({url, token}) {
     inputSchema:{task:z.string().optional()}
   }, safe(async ({task}) => text(await request('command', {op:'stop',task}))));
   server.registerTool('screenshot', {
-    description:'Capture the actual Minecraft framebuffer including HUD, menus and overlays. Returns the image directly.', inputSchema:{}
-  }, safe(async () => {
+    description:'Capture the Minecraft framebuffer including HUD, menus and overlays. Returns the image directly. Pass file to also save the original image on the MCP server and return its absolute path.',
+    inputSchema:{file:z.string().min(1).optional().describe('New output file. Relative paths use the MCP working directory. Parent directories are created.')}
+  }, safe(async ({file}) => {
     const result = await request('command', {op:'screenshot'});
     if (!['image/png', 'image/jpeg'].includes(result.mimeType) || typeof result.data !== 'string') throw new Error('Invalid screenshot response');
-    return {content:[{type:'image', mimeType:result.mimeType, data:result.data}]};
+    const content = [{type:'image', mimeType:result.mimeType, data:result.data}];
+    if (file !== undefined) {
+      const path = resolve(file);
+      await mkdir(dirname(path), {recursive:true});
+      await writeFile(path, Buffer.from(result.data, 'base64'), {flag:'wx'});
+      content.push({type:'text', text:path});
+    }
+    return {content};
   }));
   server.registerTool('chat', {
     description:'Display a progress message in the player’s local Minecraft chat. The configured tag, name and colors are added automatically. Only the local player sees it.',
