@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@makkch/minecraft-mcp"><img src="https://img.shields.io/npm/v/%40makkch%2Fminecraft-mcp?style=flat-square&amp;color=3f7d49" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-586069?style=flat-square" alt="License: MIT" /></a>
-  <a href="https://github.com/MakkCH/minecraft_mcp/releases"><img src="https://img.shields.io/badge/loader-Fabric-8b7355?style=flat-square" alt="Loader: Fabric" /></a>
+  <a href="https://github.com/MakkCH/minecraft_mcp/releases"><img src="https://img.shields.io/badge/loader-Fabric%20%7C%20NeoForge-8b7355?style=flat-square" alt="Fabric and NeoForge" /></a>
   <a href="#remote-connection"><img src="https://img.shields.io/badge/MCP-stdio-315b7d?style=flat-square" alt="MCP: stdio" /></a>
 </p>
 <p align="center">
@@ -41,24 +41,26 @@ The banner scene was built and captured in Minecraft by GPT-6 Astra using Minecr
 
 ## Requirements
 
-Requires Fabric and one of the Minecraft versions listed below.
+Choose the JAR for your Minecraft version and loader. NeoForge builds include `-neoforge` in the filename.
 
-| Minecraft Java Edition | Download this JAR group | Baritone API Fabric (optional) |
-| --- | --- | --- |
-| 26.1, 26.1.1, 26.1.2 | 26.1 | 1.18.0 |
-| 26.2 | 26.2 | 1.19.0 |
-| 26.3 | 26.3 | 1.20.0 |
+| Minecraft Java Edition | JAR group |
+| --- | --- |
+| 1.21.5 | 1.21.5 |
+| 1.21.8 | 1.21.8 |
+| 1.21.10 | 1.21.10 |
+| 1.21.11 | 1.21.11 |
+| 26.1, 26.1.1, 26.1.2 | 26.1 |
+| 26.2 | 26.2 |
+| 26.3 | 26.3 |
 
 | Component | Requirement |
 | --- | --- |
-| Fabric Loader | 0.19.5 or later |
-| Java | 25 or later |
-| JsMacros Reloaded | 2.2.1, same JAR group as above (bundles the Fabric API modules this mod needs) |
+| Loader | Fabric Loader 0.19.5+ with Fabric API, or NeoForge for your Minecraft version |
+| Java | Java 21 for 1.21.x, Java 25 for 26.x |
+| JsMacrosCE | 1.21.x: [2.0.0-beta.6](https://modrinth.com/mod/jsmacrosce/versions). 26.x: [2.0.0-dev-0cff1a8](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-dev-0cff1a8) for your game version and loader. Use its 26.1.2 build for the 26.1 group |
 | Node.js | 22+ for the MCP server; 22.20+ for [Skills CLI](https://github.com/vercel-labs/skills) |
 | Agent | Codex, Claude Code, Claude Desktop, Cursor, or any client with stdio MCP support |
-| Baritone | Optional, strongly recommended |
-
-Scripts, screenshots, and direct player control work without Baritone. In that case, the agent has to script its own pathfinding and resource gathering.
+| Baritone | Optional, strongly recommended for navigation and resource gathering |
 
 ## Installation
 
@@ -75,7 +77,7 @@ We recommend running the agent, MCP server, and Minecraft on the same computer.
 ### 1. Install the mod
 
 1. Download the mod JAR for your Minecraft version from [GitHub Releases](https://github.com/MakkCH/minecraft_mcp/releases) (not the `-sources.jar`).
-2. Put it in your game's `mods/` folder together with JsMacros and, preferably, Baritone.
+2. Put it in your game's `mods/` folder together with JsMacrosCE.
 3. Launch the game and press **F8** to open the settings screen.
 4. Copy the **token** and note the **port** (normally `28473`). You need both in step 3.
 
@@ -276,8 +278,8 @@ The MCP server checks the mod version when connecting. Different major or minor 
 
 ```text
 src/                  MCP server (Node.js, stdio)
-skills/minecraft-mcp/  Skill: instructions, API index, script utilities, examples
-mod/                  Fabric client mod
+skills/minecraft-mcp/  Skill: instructions, API lookup, script utilities, examples
+mod/                  Fabric and NeoForge client mod
 tests/                Protocol tests and real-client integration tests
 scripts/              Developer utilities
 assets/               Icons, README media, gallery projects
@@ -287,15 +289,14 @@ assets/               Icons, README media, gallery projects
 
 ### Build the mod
 
-Requires JDK 25. Each Minecraft version group builds its own JAR into `build/<profile>/libs/`:
+Stonecutter shares the mod source across both loaders and seven Minecraft targets. Run Gradle with JDK 25. Install JDK 21 as well for 1.21.x builds.
 
 ```sh
-./gradlew build -PmcProfile=26.1
-./gradlew build -PmcProfile=26.2
-./gradlew build -PmcProfile=26.3   # default
+./gradlew build -PmcProfile=1.21.8 -Ploader=fabric
+./gradlew build -PmcProfile=26.3 -Ploader=neoforge
 ```
 
-Use `gradlew.bat` on Windows. The 26.1 group builds against 26.1.2; pass `-PmcVersion=26.1` or `-PmcVersion=26.1.1` to build against another version in that group.
+Use `gradlew.bat` on Windows. JARs appear in `mod/versions/<Minecraft>-<loader>/build/libs/`. The 26.1 group uses the 26.1.2 build directory.
 
 ### Package the agent bundle
 
@@ -322,12 +323,12 @@ The package contains the MCP server, its dependencies, the Skill, plugin metadat
 The game tests connect to a Minecraft client set aside for testing and take its port and token from environment variables. To start one:
 
 ```sh
-./gradlew runClient -PmcProfile=26.1 -PmcpRunDir=/absolute/test-instance
+./gradlew runClient -PmcProfile=26.1 -Ploader=fabric -PmcpRunDir=/absolute/test-instance
 ```
 
-Without `-PmcpRunDir`, the run directory is created in the system temporary folder, one per version. When running several test clients, give each its own port and token.
+The default run directory is `run/<Minecraft>-<loader>/`. When running several test clients, give each its own port and token.
 
-[Skill](skills/minecraft-mcp/SKILL.md) · [API index](skills/minecraft-mcp/references/api-index.txt) · [Mod discovery](skills/minecraft-mcp/references/mods.md) · [Script utilities](skills/minecraft-mcp/scripts) · [Examples](skills/minecraft-mcp/examples)
+[Skill](skills/minecraft-mcp/SKILL.md) · [JsMacrosCE API](https://jsmacrosce.com/) · [Mod discovery](skills/minecraft-mcp/references/mods.md) · [Script utilities](skills/minecraft-mcp/scripts) · [Examples](skills/minecraft-mcp/examples)
 
 ## License
 

@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@makkch/minecraft-mcp"><img src="https://img.shields.io/npm/v/%40makkch%2Fminecraft-mcp?style=flat-square&amp;color=3f7d49" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-586069?style=flat-square" alt="License: MIT" /></a>
-  <a href="https://github.com/MakkCH/minecraft_mcp/releases"><img src="https://img.shields.io/badge/loader-Fabric-8b7355?style=flat-square" alt="Loader: Fabric" /></a>
+  <a href="https://github.com/MakkCH/minecraft_mcp/releases"><img src="https://img.shields.io/badge/loader-Fabric%20%7C%20NeoForge-8b7355?style=flat-square" alt="Fabric and NeoForge" /></a>
   <a href="#remote-連線"><img src="https://img.shields.io/badge/MCP-stdio-315b7d?style=flat-square" alt="MCP: stdio" /></a>
 </p>
 <p align="center">
@@ -43,24 +43,26 @@ Banner 場景由 GPT-6 Astra 使用 Minecraft MCP 在 Minecraft 中搭建並拍�
 
 ## 系統需求
 
-需要 Fabric 和下列其中一個 Minecraft 版本。
+依 Minecraft 版本和載入器選 JAR。NeoForge 版的檔名含有 `-neoforge`。
 
-| Minecraft Java 版 | 下載哪一組 JAR | Baritone API Fabric（選用） |
-| --- | --- | --- |
-| 26.1、26.1.1、26.1.2 | 26.1 | 1.18.0 |
-| 26.2 | 26.2 | 1.19.0 |
-| 26.3 | 26.3 | 1.20.0 |
+| Minecraft Java 版 | JAR 組別 |
+| --- | --- |
+| 1.21.5 | 1.21.5 |
+| 1.21.8 | 1.21.8 |
+| 1.21.10 | 1.21.10 |
+| 1.21.11 | 1.21.11 |
+| 26.1、26.1.1、26.1.2 | 26.1 |
+| 26.2 | 26.2 |
+| 26.3 | 26.3 |
 
 | 元件 | 需求 |
 | --- | --- |
-| Fabric Loader | 0.19.5 或更新 |
-| Java | 25 或更新 |
-| JsMacros Reloaded | 2.2.1，JAR 組別要和上表一致（已內含所需的 Fabric API 模組） |
+| 載入器 | Fabric Loader 0.19.5+ 和 Fabric API，或對應遊戲版本的 NeoForge |
+| Java | 1.21.x 用 Java 21，26.x 用 Java 25 |
+| JsMacrosCE | 1.21.x 用 [2.0.0-beta.6](https://modrinth.com/mod/jsmacrosce/versions)，26.x 用 [2.0.0-dev-0cff1a8](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-dev-0cff1a8)，選遊戲版本和載入器相符的 JAR，26.1 組用 26.1.2 |
 | Node.js | MCP server 需要 22+；[Skills CLI](https://github.com/vercel-labs/skills) 需要 22.20+ |
 | Agent | Codex、Claude Code、Claude Desktop、Cursor，或任何支援 stdio MCP 的客戶端 |
-| Baritone | 選用，但強烈建議 |
-
-沒有 Baritone 也能執行腳本、截圖和直接操控玩家，只是尋路和收集資源要靠 Agent 自己寫更多腳本。
+| Baritone | 選用，強烈建議安裝，供 Agent 尋路及採集資源 |
 
 ## 安裝
 
@@ -77,7 +79,7 @@ Banner 場景由 GPT-6 Astra 使用 Minecraft MCP 在 Minecraft 中搭建並拍�
 ### 1. 安裝模組
 
 1. 到 [GitHub Releases](https://github.com/MakkCH/minecraft_mcp/releases) 下載對應 Minecraft 版本的模組 JAR（不要選 `-sources.jar`）。
-2. 把它和 JsMacros 放進遊戲的 `mods/` 資料夾，建議一併放入 Baritone。
+2. 把它和 JsMacrosCE 放進遊戲的 `mods/` 資料夾。
 3. 啟動遊戲，按 **F8** 開啟設定畫面。
 4. 複製畫面上的 **token**，記下 **port**（通常是 `28473`），下面第 3 步會用到。
 
@@ -280,8 +282,8 @@ MCP server 會在連線時檢查模組版本。前兩段不同時，會在執行
 
 ```text
 src/                  MCP server（Node.js，stdio）
-skills/minecraft-mcp/  Skill：指令、API 索引、工具腳本、範例
-mod/                  Fabric 客戶端模組
+skills/minecraft-mcp/  Skill：指令、API 查閱方式、工具腳本、範例
+mod/                  Fabric 與 NeoForge 客戶端模組
 tests/                協定測試與真實客戶端整合測試
 scripts/              開發工具
 assets/               圖示、README 素材、展示項目
@@ -291,15 +293,14 @@ assets/               圖示、README 素材、展示項目
 
 ### 建置模組
 
-需要 JDK 25。每個 Minecraft 版本組別各建一個 JAR，輸出在 `build/<profile>/libs/`：
+Stonecutter 共用兩個載入器和七組 Minecraft 版本的原始碼。以 JDK 25 執行 Gradle，建置 1.21.x 時也需要 JDK 21。
 
 ```sh
-./gradlew build -PmcProfile=26.1
-./gradlew build -PmcProfile=26.2
-./gradlew build -PmcProfile=26.3   # 預設
+./gradlew build -PmcProfile=1.21.8 -Ploader=fabric
+./gradlew build -PmcProfile=26.3 -Ploader=neoforge
 ```
 
-Windows 用 `gradlew.bat`。26.1 組別預設對照 26.1.2 建置，可用 `-PmcVersion=26.1` 或 `-PmcVersion=26.1.1` 指定同組的其他版本。
+Windows 用 `gradlew.bat`。JAR 位於 `mod/versions/<Minecraft>-<loader>/build/libs/`。26.1 組的建置目錄名為 26.1.2。
 
 ### 打包 Agent 套件
 
@@ -326,12 +327,12 @@ npm pack --pack-destination build/distributions
 遊戲測試要連到一個專門用來測試的 Minecraft 客戶端，並透過環境變數傳入它的 port 和 token。啟動測試客戶端：
 
 ```sh
-./gradlew runClient -PmcProfile=26.1 -PmcpRunDir=/absolute/test-instance
+./gradlew runClient -PmcProfile=26.1 -Ploader=fabric -PmcpRunDir=/absolute/test-instance
 ```
 
-不指定 `-PmcpRunDir` 時，執行目錄會建在系統暫存資料夾，並依版本區分。同時開多個測試客戶端時，給每個設不同的 port 和 token。
+預設執行目錄是 `run/<Minecraft>-<loader>/`。同時開多個測試客戶端時，給每個設不同的 port 和 token。
 
-[Skill](skills/minecraft-mcp/SKILL.md) · [API 索引](skills/minecraft-mcp/references/api-index.txt) · [模組探索](skills/minecraft-mcp/references/mods.md) · [工具腳本](skills/minecraft-mcp/scripts) · [範例](skills/minecraft-mcp/examples)
+[Skill](skills/minecraft-mcp/SKILL.md) · [JsMacrosCE API](https://jsmacrosce.com/) · [模組探索](skills/minecraft-mcp/references/mods.md) · [工具腳本](skills/minecraft-mcp/scripts) · [範例](skills/minecraft-mcp/examples)
 
 ## 授權
 
