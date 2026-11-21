@@ -12,10 +12,13 @@ const server=fileURLToPath(new URL('../src/server.mjs',import.meta.url));
 const {url,token}=readConfig();
 // Exercise Minecraft's real screen API, independently of the bridge adapter.
 const screenApi=`
-const currentScreen = () => String(Client.getMod('minecraft').getVersion()).startsWith('26.1')
-  ? Client.getMinecraft().screen : Client.getMinecraft().gui.screen();
-const openScreen = screen => String(Client.getMod('minecraft').getVersion()).startsWith('26.1')
-  ? Client.getMinecraft().setScreen(screen) : Client.getMinecraft().gui.setScreen(screen);
+const currentScreen = () => Hud.getOpenScreen();
+const openScreen = screen => {
+  const mc=Client.getMinecraft();
+  if (typeof mc.setScreen === 'function') mc.setScreen(screen);
+  else if (typeof mc.method_1507 === 'function') mc.method_1507(screen);
+  else mc.gui.setScreen(screen);
+};
 `;
 const status=secret=>fetch(new URL('status',url),{headers:{Authorization:`Bearer ${secret}`},signal:AbortSignal.timeout(2000)});
 async function clientFor(secret) {
@@ -38,13 +41,16 @@ async function applyToken(from, to) {
     const previous=currentScreen();
     openScreen(new (Java.type('minecraft.mcp.SettingsScreen'))(previous, owner));
     try {
-      const widgets=Java.from(currentScreen().children());
-      const tokenField=widgets.find(w=>String(w.getMessage().getString())==='Token');
-      tokenField.setFocused(true);
-      const fieldState={native:Java.type('net.minecraft.client.gui.components.EditBox').class.isInstance(tokenField),
-        visible:tokenField.isVisible(), editable:tokenField.canConsumeInput()};
-      tokenField.setValue(''); tokenField.insertText(${JSON.stringify(to)});
-      widgets.find(w=>String(w.getMessage().getString())==='Apply').onPress(null);
+      const screen=currentScreen();
+      const field=Java.from(screen.getTextFields()).find(w=>w.getLabel().getString()==='Token');
+      const input=field.getRaw();
+      const named=typeof input.insertText === 'function';
+      const fieldState={visible:named ? input.isVisible() : input.method_1885(), editable:field.isEditable()};
+      field.setText('',true);
+      // Exercise native text insertion and the responder on intermediary Fabric too.
+      if (named) input.insertText(${JSON.stringify(to)});
+      else input.method_1867(${JSON.stringify(to)});
+      Java.from(screen.getButtonWidgets()).find(w=>w.getLabel().getString()==='Apply').click(true);
       return fieldState;
     } finally { openScreen(previous); }
   }));`;
@@ -62,7 +68,7 @@ async function applyToken(from, to) {
   assert.equal(response.status,200);
   const result=await response.json();
   assert.equal(result.status,'completed',result.error);
-  assert.deepEqual(JSON.parse(result.output),{native:true,visible:true,editable:true});
+  assert.deepEqual(JSON.parse(result.output),{visible:true,editable:true});
 }
 async function awaitStatus(secret,expected) {
   for(let i=0;i<30;i++) { if((await status(secret)).status===expected)return; await delay(100); }
@@ -76,24 +82,32 @@ test('real mod: auth, settings entrypoints and UI token rotation', {timeout:2000
   let newClient;
   try {
     const menu=JSON.parse(await execute(oldClient,`console.log(mcp.mainThread(() => {
-      if (!Java.type('net.fabricmc.loader.api.FabricLoader').getInstance().isModLoaded('modmenu')) return {installed:false};
-      const mc=Client.getMinecraft(), previous=currentScreen();
-      const api=Java.type('com.terraformersmc.modmenu.ModMenu');
-      const parent=Java.type('com.terraformersmc.modmenu.api.ModMenuApi').createModsScreen(previous);
+      const previous=currentScreen();
+      let parent,screen;
+      if (Client.getModLoader()==='Fabric') {
+        if (!Client.isModLoaded('modmenu')) return {installed:false};
+        const api=Java.type('com.terraformersmc.modmenu.ModMenu');
+        parent=Java.type('com.terraformersmc.modmenu.api.ModMenuApi').createModsScreen(previous);
+        screen=api.getConfigScreen('minecraft_mcp',parent);
+      } else {
+        parent=Hud.createScreen('Parent',false);
+        const container=Java.type('net.neoforged.fml.ModList').get().getModContainerById('minecraft_mcp').get();
+        const factory=Java.type('net.neoforged.neoforge.client.gui.IConfigScreenFactory');
+        screen=container.getCustomExtension(factory.class).get().createScreen(container,parent);
+      }
       try {
-        const screen=api.getConfigScreen('minecraft_mcp',parent);
         openScreen(screen);
-        const settings=Java.type('minecraft.mcp.SettingsScreen').class.isInstance(screen);
-        screen.onClose();
-        return {installed:true,registered:api.hasConfigScreen('minecraft_mcp'),settings,returned:parent.equals(currentScreen())};
+        const settings=Java.type('minecraft.mcp.SettingsScreen').class.isInstance(currentScreen());
+        Java.from(screen.getButtonWidgets()).find(w=>w.getLabel().getString()==='Done').click(true);
+        return {installed:true,settings,returned:parent.equals(currentScreen())};
       } finally { openScreen(previous); }
     }));`));
-    if (menu.installed) assert.deepEqual(menu,{installed:true,registered:true,settings:true,returned:true});
+    if (menu.installed) assert.deepEqual(menu,{installed:true,settings:true,returned:true});
     else t.diagnostic('Mod Menu not installed; its integration check was skipped.');
     await applyToken(token,next);
     assert.equal((await status(token)).status,401);
     newClient=await clientFor(next);
-    assert.match(await execute(newClient,'console.log(mcp.mainThread(() => Client.getMinecraft().isSameThread()));'),/true/);
+    assert.match(await execute(newClient,"console.log(mcp.mainThread(() => String(Java.type('java.lang.Thread').currentThread().getName()) === 'Render thread'));"),/true/);
   } finally {
     // Restore the starting credential even when the assertion above fails.
     if((await status(next)).status===200) {

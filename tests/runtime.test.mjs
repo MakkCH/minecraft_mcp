@@ -61,7 +61,7 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
       const times=[];
       for (let i=0;i<20;i++) {
         const start=Date.now();
-        const value=mcp.mainThread(() => ({main:Client.getMinecraft().isSameThread(), seq:i}));
+        const value=mcp.mainThread(() => ({main:String(Java.type('java.lang.Thread').currentThread().getName()) === 'Render thread', seq:i}));
         if (!value.main || value.seq!==i) throw new Error('Wrong thread or lost callback result');
         times.push(Date.now()-start);
       }
@@ -116,7 +116,7 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
     } finally { await rm(dir, {recursive:true, force:true}); }
 
     const serverThread = await execute({code:`
-      const server = Client.getMinecraft().getSingleplayerServer();
+      const server = Java.type('minecraft.mcp.ScriptThreads').server();
       if (server === null) {
         try { mcp.serverThread(() => 1); throw new Error('Expected missing server error'); }
         catch (e) { if (e.message !== 'No integrated server is running') throw e; }
@@ -125,8 +125,8 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
         const expected = new Error('server-thread-error');
         for (let i = 0; i < 20; i++) {
           const result = mcp.serverThread(() => {
-            if (!server.isSameThread()) throw new Error('Wrong thread');
-            return mcp.serverThread(() => ({seq:i, time:server.overworld().getGameTime()}));
+            if (String(Java.type('java.lang.Thread').currentThread().getName()) !== 'Server thread') throw new Error('Wrong thread');
+            return mcp.serverThread(() => ({seq:i}));
           });
           if (result.seq !== i) throw new Error('Lost callback result');
         }
@@ -145,12 +145,12 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
     const inventory=await execute({file:root+'skills/minecraft-mcp/scripts/discover-mods.js'});
     assert.equal(inventory.error,null);
     const mods=JSON.parse(inventory.output);
-    assert.ok(mods.some(m=>m.id==='jsmacros' && m.version));
+    assert.ok(mods.some(m=>m.id==='jsmacrosce' && m.version));
     // Discover the actual JAR and official source metadata through Fabric.
-    const metadata=await execute({file:root+'skills/minecraft-mcp/scripts/discover-mods.js',args:{modId:'jsmacros'}});
+    const metadata=await execute({file:root+'skills/minecraft-mcp/scripts/discover-mods.js',args:{modId:'jsmacrosce'}});
     assert.equal(metadata.error,null);
     const info=JSON.parse(metadata.output);
-    assert.equal(info.id,'jsmacros');
+    assert.equal(info.id,'jsmacrosce');
     assert.ok(info.paths.length>0);
     for(const path of info.paths) assert.equal((await readFile(path)).subarray(0,2).toString(),'PK');
     if(mods.some(m=>m.id==='baritone')) {

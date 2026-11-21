@@ -14,11 +14,12 @@ globalThis.mcp = Object.freeze({
   track: (obj, method = 'unregister') => { __mcpJob.track(obj, method); return obj; },
   serverThread: fn => {
     if (typeof fn !== 'function') throw new TypeError('mcp.serverThread expects a function');
-    const server = Client.getMinecraft().getSingleplayerServer();
+    const threads = Java.type('minecraft.mcp.ScriptThreads');
+    const server = threads.server();
     if (server === null) throw new Error('No integrated server is running');
-    if (server.isSameThread()) return fn();
+    if (threads.isServerThread(server)) return fn();
     let result, failure, failed = false;
-    Java.type('minecraft.mcp.ScriptThreads').runOnServer(server, JavaWrapper.methodToJava(() => {
+    threads.runOnServer(server, JavaWrapper.methodToJava(() => {
       try { result = fn(); }
       catch (e) { failed = true; failure = e; }
     }));

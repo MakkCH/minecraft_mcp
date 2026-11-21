@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="minecraft_mcp"
+version="${version}"
+displayName="Minecraft MCP"
+description="Control your Minecraft client with JsMacrosCE."
+iconFile="assets/minecraft_mcp/icon.png"
+logoFile="assets/minecraft_mcp/icon.png"
+
+[[dependencies.minecraft_mcp]]
+modId="minecraft"
+type="required"
+versionRange="${minecraftRange}"
+side="CLIENT"
+
+[[dependencies.minecraft_mcp]]
+modId="jsmacrosce"
+type="required"
+versionRange="[2.0.0]"
+ordering="AFTER"
+side="CLIENT"

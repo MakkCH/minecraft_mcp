@@ -1,6 +1,10 @@
 package minecraft.mcp;
 
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -80,6 +84,7 @@ public final class SettingsScreen extends Screen {
             error = ""; return true;
         } catch (NumberFormatException e) { error = "Port must be a number"; return false; }
     }
+    //? if >=26.1 {
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, title, width/2, 14, 0xFFFFFFFF);
@@ -87,6 +92,15 @@ public final class SettingsScreen extends Screen {
         for (Label label : labels) graphics.text(font, label.text, label.x, label.y, 0xFFFFFFFF);
         if (!error.isEmpty()) graphics.centeredText(font, error, width/2, height-13, error.equals("Saved") ? 0xFF55FF55 : 0xFFFF5555);
     }
+    //?} else {
+    /*@Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        super.render(graphics, mouseX, mouseY, delta);
+        graphics.drawCenteredString(font, title, width/2, 14, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, owner.connectionStatus(), width/2, 29, 0xFFAAAAAA);
+        for (Label label : labels) graphics.drawString(font, label.text, label.x, label.y, 0xFFFFFFFF);
+        if (!error.isEmpty()) graphics.drawCenteredString(font, error, width/2, height-13, error.equals("Saved") ? 0xFF55FF55 : 0xFFFF5555);
+    }
+    *///?}
     @Override public boolean isPauseScreen() { return false; }
     @Override public void onClose() { ClientPlatform.setScreen(parent); }
 }

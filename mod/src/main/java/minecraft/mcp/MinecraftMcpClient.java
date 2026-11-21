@@ -1,37 +1,30 @@
 package minecraft.mcp;
 
 import com.google.gson.*;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.loader.api.FabricLoader;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.client.*;
 import net.minecraft.network.chat.*;
-import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.stb.STBImageWrite;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import xyz.wagyourtail.jsmacros.client.JsMacrosClient;
-import xyz.wagyourtail.jsmacros.client.api.library.impl.FKeyBind;
-import xyz.wagyourtail.jsmacros.core.event.impl.EventCustom;
-import xyz.wagyourtail.jsmacros.core.language.BaseScriptContext;
-import xyz.wagyourtail.jsmacros.core.language.BaseWrappedException.GuestLocation;
+import com.jsmacrosce.jsmacros.client.JsMacrosClient;
+import com.jsmacrosce.jsmacros.client.api.library.impl.FKeyBind;
+import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
+import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
+import com.jsmacrosce.jsmacros.core.language.BaseWrappedException.GuestLocation;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
-public final class MinecraftMcpClient implements ClientModInitializer {
+public final class MinecraftMcpClient {
     private static final Logger LOG = LoggerFactory.getLogger("minecraft_mcp");
     public static MinecraftMcpClient INSTANCE;
-    private static final String VERSION = FabricLoader.getInstance().getModContainer("minecraft_mcp").orElseThrow().getMetadata().getVersion().getFriendlyString();
-    private final Path configPath = FabricLoader.getInstance().getConfigDir().resolve("minecraft_mcp.json");
+    private final String version;
+    private final Path configPath;
     private ClientConfig config;
     private final Bridge.Jobs jobs = new Bridge.Jobs();
     private Bridge bridge;
@@ -39,7 +32,9 @@ public final class MinecraftMcpClient implements ClientModInitializer {
     private String prelude, bootstrap;
     private boolean openSettings;
 
-    @Override public void onInitializeClient() {
+    MinecraftMcpClient(Path configDir, String version) {
+        this.configPath = configDir.resolve("minecraft_mcp.json");
+        this.version = version;
         INSTANCE = this;
         try {
             try (InputStream in = getClass().getResourceAsStream("/minecraft-mcp-prelude.js")) {
@@ -50,27 +45,31 @@ public final class MinecraftMcpClient implements ClientModInitializer {
             }
             config = ClientConfig.load(configPath);
         } catch (Exception e) { startupError = e.getMessage(); config = new ClientConfig(); LOG.error("Could not load Minecraft MCP settings", e); }
-        KeyMapping settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.minecraft_mcp.settings", InputConstants.KEY_F8, KeyMapping.Category.MISC));
-        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
-            if (startupError == null) try { bridge = new Bridge(config.bindHost(), config.port, config.token, config.autoStart, VERSION, jobs).acceptRequests(); }
-            catch (IOException e) { startupError = e.getMessage(); LOG.error("Could not start Minecraft MCP listener", e); }
-        });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> close());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> stopAll());
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (settingsKey.consumeClick() || openSettings) { openSettings = false; ClientPlatform.setScreen(new SettingsScreen(ClientPlatform.screen(), this)); }
-            if (bridge == null) return;
-            for (int i = 0; i < 4; i++) {
-                Bridge.Request r = bridge.poll(); if (r == null) break;
-                handle(r);
-            }
-        });
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("mcp")
+    }
+    void start() {
+        if (startupError == null) try {
+            bridge = new Bridge(config.bindHost(), config.port, config.token, config.autoStart, version, jobs).acceptRequests();
+        } catch (IOException e) { startupError = e.getMessage(); LOG.error("Could not start Minecraft MCP listener", e); }
+    }
+    void tick(boolean settingsPressed) {
+        if (settingsPressed || openSettings) {
+            openSettings = false;
+            ClientPlatform.setScreen(new SettingsScreen(ClientPlatform.screen(), this));
+        }
+        if (bridge == null) return;
+        for (int i = 0; i < 4; i++) {
+            Bridge.Request request = bridge.poll();
+            if (request == null) break;
+            handle(request);
+        }
+    }
+    <S> void registerCommands(CommandDispatcher<S> dispatcher) {
+        dispatcher.register(LiteralArgumentBuilder.<S>literal("mcp")
             .executes(c -> reportStatus())
-            .then(literal("status").executes(c -> reportStatus()))
-            .then(literal("config").executes(c -> { openSettings = true; return 1; }))
-            .then(literal("start").executes(c -> { setEnabled(true); return reportStatus(); }))
-            .then(literal("stop").executes(c -> { setEnabled(false); return reportStatus(); }))));
+            .then(LiteralArgumentBuilder.<S>literal("status").executes(c -> reportStatus()))
+            .then(LiteralArgumentBuilder.<S>literal("config").executes(c -> { openSettings = true; return 1; }))
+            .then(LiteralArgumentBuilder.<S>literal("start").executes(c -> { setEnabled(true); return reportStatus(); }))
+            .then(LiteralArgumentBuilder.<S>literal("stop").executes(c -> { setEnabled(false); return reportStatus(); })));
     }
     public ClientConfig config() { return config.copy(); }
     public boolean enabled() { return bridge != null && bridge.isEnabled(); }
@@ -86,12 +85,12 @@ public final class MinecraftMcpClient implements ClientModInitializer {
         if (released) { bridge.close(); bridge = null; }
         Bridge replacement = null;
         try {
-            if (rebind) replacement = new Bridge(next.bindHost(), next.port, next.token, enabled, VERSION, jobs);
+            if (rebind) replacement = new Bridge(next.bindHost(), next.port, next.token, enabled, version, jobs);
             next.save(configPath);
         } catch (IOException e) {
             if (replacement != null) replacement.close();
             if (released) {
-                try { bridge = new Bridge(config.bindHost(), config.port, config.token, enabled, VERSION, jobs).acceptRequests(); }
+                try { bridge = new Bridge(config.bindHost(), config.port, config.token, enabled, version, jobs).acceptRequests(); }
                 catch (IOException restoreError) { startupError = restoreError.getMessage(); e.addSuppressed(restoreError); }
             }
             throw e;
@@ -102,7 +101,7 @@ public final class MinecraftMcpClient implements ClientModInitializer {
     }
     private record Status(boolean enabled, String version, long activeTasks) { }
     private Status status() {
-        return new Status(enabled(), VERSION, Arrays.stream(jobs.all()).filter(Bridge.Job::isLive).count());
+        return new Status(enabled(), version, Arrays.stream(jobs.all()).filter(Bridge.Job::isLive).count());
     }
     private int reportStatus() {
         Status current = status();
@@ -217,12 +216,12 @@ public final class MinecraftMcpClient implements ClientModInitializer {
             }
         } finally { job.stopped(cancelled); }
     }
-    private void stopAll() {
+    void stopAll() {
         for (Bridge.Job job : jobs.all()) {
             try { stopJob(job); } catch (Throwable e) { LOG.warn("Task cleanup failed", e); }
         }
         FKeyBind keys = new FKeyBind(JsMacrosClient.clientCore);
         for (String key : new ArrayList<>(keys.getPressedKeys())) keys.releaseKey(key);
     }
-    private void close() { try { stopAll(); } finally { if (bridge != null) bridge.close(); bridge = null; } }
+    void close() { try { stopAll(); } finally { if (bridge != null) bridge.close(); bridge = null; } }
 }

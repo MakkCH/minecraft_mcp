@@ -1,7 +1,7 @@
 (() => {
-  const Context = Java.type('org.graalvm.polyglot.Context');
-  const Source = Java.type('org.graalvm.polyglot.Source');
-  const ctx = Context.getCurrent();
+  const ctx = context.getCtx().getContext();
+  // Use the Graal classes that own this context, including when CE isolates its JS engine.
+  const Source = ctx.getClass().getClassLoader().loadClass('org.graalvm.polyglot.Source').static;
   ctx.eval(Source.newBuilder('js', event.getString('runtime'), 'mcp-runtime.js')
     .internal(true).buildLiteral());
   // A file-backed Source supplies structured locations without reading from disk.
