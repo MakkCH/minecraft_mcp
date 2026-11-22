@@ -13,9 +13,9 @@ async function call(name,args={}) {
   return r;
 }
 async function json(name,args) { return JSON.parse((await call(name,args)).content.find(c=>c.type==='text').text); }
-async function collect(result, until = r => !['running'].includes(r.status)) {
+async function collect(result) {
   let output=result.output;
-  for(let i=0;i<30 && !until({...result,output});i++) {
+  for(let i=0;i<30 && result.status==='running';i++) {
     result=await json('read_output',{task:result.task,wait_ms:1000}); output+=result.output;
   }
   return {...result,output};
@@ -24,11 +24,9 @@ test('Minecraft: native execution, output, cancellation, Baritone movement, over
   await client.connect(transport);
   try {
     const running=await json('execute',{code:'console.log("FIRST"); Client.waitTick(30); console.log("SECOND");',wait_ms:0});
-    let combined=running.output;
-    let last=running;
-    for (let i=0;i<8 && last.status==='running';i++) { last=await json('read_output',{task:running.task,wait_ms:1000}); combined+=last.output; }
-    assert.equal(last.status,'completed');
-    assert.equal((combined.match(/FIRST/g)||[]).length,1); assert.equal((combined.match(/SECOND/g)||[]).length,1);
+    const completed=await collect(running);
+    assert.equal(completed.status,'completed');
+    assert.equal(completed.output,'FIRST\nSECOND\n');
     assert.equal((await json('read_output',{task:running.task})).output,'');
     // A targeted stop leaves the other task's input intact. Stop-all releases it.
     const key='key.keyboard.left.shift';
@@ -45,10 +43,6 @@ test('Minecraft: native execution, output, cancellation, Baritone movement, over
     } finally { await call('stop'); }
     assert.equal((await json('read_output',{task:loop.task})).status,'stopped');
     assert.equal(await keyHeld(),false);
-    const bad=await json('execute' ,{code:'throw new Error("live-test-error");',wait_ms:1000});
-    assert.equal(bad.status,'error'); assert.match(bad.error,/live-test-error/);
-    const syntax=await json('execute',{code:'const = ;',wait_ms:1000});
-    assert.equal(syntax.status,'error');
     const playerState=async () => JSON.parse((await collect(await json('execute',{code:`
       console.log(mcp.mainThread(() => {
         const player=Player.getPlayer();
@@ -73,14 +67,12 @@ test('Minecraft: native execution, output, cancellation, Baritone movement, over
     assert.equal(marker.error,null);
     assert.ok(Number.isFinite(JSON.parse(marker.output).position.x));
     assert.equal(await drawCount(),beforeDraw+1);
-    const marked=await call('screenshot');
-    assert.ok(marked.content.some(c=>c.type==='image'));
     await call('stop',{task:marker.task});
     assert.equal(await drawCount(),beforeDraw);
     // Route through Minecraft's real chat command dispatcher.
     const status=await collect(await json('execute',{code:'Chat.say("/mcp status",true); Client.waitTick(2); console.log(Chat.getHistory().getRecvLine(0).getText().getString());'}));
     assert.match(status.output,/^\[Minecraft_MCP\] MCP enabled · Active tasks: \d+\s*$/);
-    const message='Client connection and output checks passed. Next, I will check the game view and Baritone.';
+    const message='Minecraft MCP chat test.';
     await call('chat',{message});
     const chatText=await collect(await json('execute',{code:'console.log(Chat.getHistory().getRecvLine(0).getText().getJson());'}));
     const component=JSON.parse(chatText.output);

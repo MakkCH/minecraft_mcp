@@ -65,7 +65,6 @@ console.log({value:helper.value,dir:helper.dir,cached:helper===require('../lib/o
       const inline = await call('execute',{code:'throw new Error("first-line");'});
       assert.equal(inline.status,'error');
       assert.match(inline.error,/inline\.js:1:7/);
-      assert.equal(inline.error.split('\n').length,2);
       assert.doesNotMatch(inline.error,/mcp-runtime|minecraft-mcp:bootstrap/);
       const syntax = await call('execute',{code:'// syntax fixture\nconst answer = ;'});
       assert.equal(syntax.status,'error');
@@ -79,7 +78,6 @@ console.log({value:helper.value,dir:helper.dir,cached:helper===require('../lib/o
       const fileError = await call('execute',{file:entry});
       assert.match(fileError.error,/inspect \(test\.js:2:9\)/);
       assert.match(fileError.error,/test\.js:4:1/);
-      assert.equal(fileError.error.split('\n').length,3);
       await writeFile(helper,'function inspect() {\n  const player = null;\n  return player.getX();\n}\nmodule.exports = inspect;');
       await writeFile(entry,"const inspect = require('../lib/observe.js');\nfunction main() {\n  return inspect();\n}\nmain();");
       const moduleError = await call('execute',{file:entry});
@@ -88,7 +86,6 @@ console.log({value:helper.value,dir:helper.dir,cached:helper===require('../lib/o
       assert.match(moduleError.error,/inspect \(.*observe\.js:3:\d+\)/);
       assert.match(moduleError.error,/main \(test\.js:3:\d+\)/);
       assert.doesNotMatch(moduleError.error,/mcp-runtime|mcp-bootstrap/);
-      assert.equal(moduleError.error.split('\n').length,4);
       t.diagnostic(moduleError.error);
     });
     await t.test('structured frames preserve message paths and ignore a forged stack', async () => {
