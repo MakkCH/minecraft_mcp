@@ -14,17 +14,16 @@ pluginManagement {
 plugins { id 'dev.kikugie.stonecutter' version '0.8.4' }
 rootProject.name = 'minecraft-mcp'
 include 'mod'
-def targets = new Properties()
-file('gradle/targets.properties').withInputStream { targets.load(it) }
-def selected = providers.gradleProperty('mcProfile').orNull
-if (selected == '26.1') selected = '26.1.2'
+apply from: file('gradle/targets.gradle')
+def profile = providers.gradleProperty('mcProfile').orNull
+def targets = gradle.minecraftTargets.findAll { mc, target -> !profile || profile == mc || profile == target.releaseGroup }
+if (targets.isEmpty()) throw new GradleException("Unknown Minecraft target: ${profile}")
 def loader = providers.gradleProperty('loader').orNull
-if (selected && !targets.containsKey(selected)) throw new GradleException("Unknown Minecraft target: ${selected}")
 if (loader && !(loader in ['fabric', 'neoforge'])) throw new GradleException("Unknown loader: ${loader}")
 stonecutter {
     kotlinController = false
     create('mod') {
-        (selected ? [selected] : targets.stringPropertyNames().sort()).each { mc ->
+        targets.keySet().sort().each { mc ->
             (loader ? [loader] : ['fabric', 'neoforge']).each { platform ->
                 def script = platform == 'fabric' && mc.startsWith('1.') ? 'fabric-remap' : platform
                 version("${mc}-${platform}", mc).buildscript("${script}.gradle")

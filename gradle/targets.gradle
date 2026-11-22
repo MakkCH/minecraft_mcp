@@ -1,0 +1,10 @@
+gradle.ext.minecraftTargets = [
+    '1.21.5': [fabricApi: '0.128.2+1.21.5', modMenu: '14.0.0', neoForge: '21.5.96'],
+    '1.21.8': [fabricApi: '0.136.0+1.21.8', modMenu: '15.0.0', neoForge: '21.8.51'],
+    '1.21.10': [fabricApi: '0.138.3+1.21.10', modMenu: '16.0.0-rc.1', neoForge: '21.10.64'],
+    '1.21.11': [fabricApi: '0.141.1+1.21.11', modMenu: '17.0.0-beta.2', neoForge: '21.11.36-beta'],
+    '26.1.2': [fabricApi: '0.151.0+26.1.2', modMenu: '18.0.1', neoForge: '26.1.2.109',
+        releaseGroup: '26.1', consecutiveReleases: ['26.1', '26.1.1', '26.1.2']],
+    '26.2': [fabricApi: '0.154.2+26.2', modMenu: '20.0.0-beta.4', neoForge: '26.2.0.93'],
+    '26.3': [fabricApi: '0.161.0+26.3', modMenu: '21.0.0', neoForge: '26.3.0.97']
+]

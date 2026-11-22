@@ -2,7 +2,7 @@ repositories {
     maven { url = 'https://maven.terraformersmc.com/'; content { includeGroup 'com.terraformersmc' } }
 }
 def gameVersion = providers.gradleProperty('mcVersion').getOrElse(mc)
-if (gameVersion != mc && !(mc == '26.1.2' && gameVersion in ['26.1', '26.1.1'])) {
+if (!supportedVersions.contains(gameVersion)) {
     throw new GradleException("Minecraft ${gameVersion} is outside profile ${mc}")
 }
 dependencies {
@@ -10,8 +10,8 @@ dependencies {
     if (legacy) mappings loom.officialMojangMappings()
     def modDependency = legacy ? 'modImplementation' : 'implementation'
     add(modDependency, "net.fabricmc:fabric-loader:${loader_version}")
-    add(modDependency, "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}")
-    add(modDependency, "com.terraformersmc:modmenu:${modMenuVersion}")
+    add(modDependency, "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}")
+    add(modDependency, "com.terraformersmc:modmenu:${target.modMenu}")
     add(modDependency, ceCoordinate)
 }
 loom.runs.client.runDir = project.findProperty('mcpRunDir') ?: rootProject.file("run/${project.name}").absolutePath

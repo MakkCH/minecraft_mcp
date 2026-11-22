@@ -14,6 +14,6 @@
     "client": ["minecraft.mcp.FabricClient"],
     "modmenu": ["minecraft.mcp.ModMenuIntegration"]
   },
-  "depends": {"fabricloader": ">=${loaderVersion}", "minecraft": ["${minecraftVersions}"], "java": ">=${javaRelease}", "fabric-api": "*", "jsmacrosce": "2.0.0"},
+  "depends": {"fabricloader": ">=${loaderVersion}", "minecraft": ${minecraftVersionsJson}, "java": ">=${javaRelease}", "fabric-api": "*", "jsmacrosce": "2.0.0"},
   "suggests": {"modmenu": "*"}
 }

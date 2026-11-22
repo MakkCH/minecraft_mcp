@@ -1,11 +1,7 @@
-def targets = new Properties()
-rootProject.file('gradle/targets.properties').withInputStream { targets.load(it) }
 ext.mc = stonecutter.current.version
 ext.platform = project.name.endsWith('-fabric') ? 'fabric' : 'neoforge'
-def versions = targets[mc].split(',')
-ext.fabricApiVersion = versions[0]
-ext.modMenuVersion = versions[1]
-ext.neoVersion = versions[2]
+ext.target = gradle.minecraftTargets[mc]
+ext.supportedVersions = target.consecutiveReleases ?: [mc]
 ext.legacy = mc.startsWith('1.')
 int javaRelease = legacy ? 21 : 25
 if (legacy) {
@@ -24,14 +20,19 @@ if (legacy) {
         content { includeModule 'com.jsmacrosce', ceModule }
     }
 }
-base.archivesName = "minecraft-mcp-${mc == '26.1.2' ? '26.1' : mc}${platform == 'fabric' ? '' : '-neoforge'}"
+base.archivesName = "minecraft-mcp-${target.releaseGroup ?: mc}${platform == 'fabric' ? '' : '-neoforge'}"
 sourceSets.main.java.srcDir file("src/main/${platform}")
 sourceSets.main.resources.srcDir rootProject.file("mod/loaders/${platform}/resources")
 java.toolchain.languageVersion = JavaLanguageVersion.of(javaRelease)
 java.withSourcesJar()
 processResources {
-    def params = [version: project.version, minecraftVersions: mc == '26.1.2' ? '26.1", "26.1.1", "26.1.2' : mc,
-        minecraftRange: mc == '26.1.2' ? '[26.1,26.1.2]' : "[${mc}]", javaRelease: javaRelease, loaderVersion: loader_version]
+    def params = [
+        version: project.version,
+        minecraftVersionsJson: groovy.json.JsonOutput.toJson(supportedVersions),
+        minecraftRange: supportedVersions.size() == 1 ? "[${mc}]" : "[${supportedVersions.first()},${supportedVersions.last()}]",
+        javaRelease: javaRelease,
+        loaderVersion: loader_version
+    ]
     inputs.properties params
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand params }
     from(rootProject.file('assets/icon.png')) { into 'assets/minecraft_mcp' }
