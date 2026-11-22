@@ -4,25 +4,17 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { connectClient } from './client.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
 test('real client: script inputs, diagnostics and 30-second waits', {timeout:80000}, async t => {
-  const client = new Client({name:'minecraft-mcp-execute-check',version:'1.0.0'});
   const workspace = await mkdtemp(join(tmpdir(), 'minecraft-mcp-execute-test-'));
-  const transport = new StdioClientTransport({command:process.execPath,args:[root+'src/server.mjs'],cwd:workspace,
-    env:Object.fromEntries(['MINECRAFT_MCP_URL','MINECRAFT_MCP_TOKEN'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),stderr:'pipe'});
+  const {client, json} = await connectClient('minecraft-mcp-execute-check', {cwd:workspace});
   const tasks = [];
   async function call(name, args={}) {
-    const response = await client.callTool({name,arguments:args});
-    assert.notEqual(response.isError,true,JSON.stringify(response));
-    const result = JSON.parse(response.content[0].text);
+    const result = await json(name, args);
     if (name === 'execute' && result.status === 'running') tasks.push(result.task);
     return result;
   }
-  await client.connect(transport);
   try {
     await t.test('JSON arguments stay data and default to an empty object', async () => {
       const args = JSON.parse('{"seed":1099,"phaseOffset":2,"nested":[true,null,"漢字\\n\\\""],"__proto__":{"safe":true}}');

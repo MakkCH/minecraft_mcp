@@ -2,43 +2,33 @@
 // Does not navigate, mine, change inventory or toggle the player's bridge state.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { access, readFile, mkdtemp, cp, symlink, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { readConfig } from '../src/config.mjs';
+import { connectClient, root } from './client.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
 test('real client: main-thread handoff, errors and mod discovery', {timeout:30000}, async t => {
-  const client = new Client({name:'minecraft-mcp-runtime-check',version:'1.0.0'});
-  const transport = new StdioClientTransport({command:process.execPath,args:[root+'src/server.mjs'],env:Object.fromEntries(['MINECRAFT_MCP_URL','MINECRAFT_MCP_TOKEN'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),stderr:'pipe'});
+  const {client, call, json} = await connectClient('minecraft-mcp-runtime-check');
   const tasks = [];
-  async function call(name, args={}) {
-    const r = await client.callTool({name,arguments:args});
-    assert.notEqual(r.isError,true,JSON.stringify(r));
-    return r;
-  }
   async function execute(args) {
-    let result = JSON.parse((await call('execute',args)).content[0].text);
+    let result = await json('execute',args);
     if (result.status==='running' || result.status==='active') tasks.push(result.task);
     let output = result.output;
     for (let i=0; result.status==='running' && i<15; i++) {
-      result = JSON.parse((await call('read_output',{task:result.task,wait_ms:1000})).content[0].text);
+      result = await json('read_output',{task:result.task,wait_ms:1000});
       output += result.output;
     }
     assert.notEqual(result.status,'running');
     return {...result,output};
   }
-  await client.connect(transport);
   try {
     // A final log can wake the output reader before JsMacros reports completion.
     // execute must continue waiting; collecting via read_output would hide this race.
-    const finalLog = JSON.parse((await call('execute', {
+    const finalLog = await json('execute', {
       code:'console.log("before"); Java.type("java.lang.Thread").sleep(150); console.log("last");',
       wait_ms:5000
-    })).content[0].text);
+    });
     assert.equal(finalLog.status, 'completed');
     assert.equal(finalLog.output, 'before\nlast\n');
 
@@ -93,14 +83,14 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
       console.log(ref.refersTo(null));
     `});
     assert.equal(gc.output, 'true\n', gc.error ?? 'GC did not clear the weak reference');
-    const retainedRead = JSON.parse((await call('read_output', {task:retained.task})).content[0].text);
+    const retainedRead = await json('read_output', {task:retained.task});
     assert.equal(retainedRead.status, 'active');
     assert.equal(handoff.status, 'completed');
     const retainedError = await execute({code:'throw new Error("retained-error");', keep_alive:true});
     assert.equal(retainedError.status, 'error');
     assert.match(retainedError.error, /retained-error/);
     await call('stop', {task:retained.task});
-    assert.equal(JSON.parse((await call('read_output', {task:retained.task})).content[0].text).status, 'stopped');
+    assert.equal((await json('read_output', {task:retained.task})).status, 'stopped');
 
     const dir = await mkdtemp(join(tmpdir(), 'mcp-cleanup-'));
     try {
@@ -198,13 +188,8 @@ test('real client: matching release line accepts patch differences and rejects m
       [`${major+1}.${minor}.0`, false]
     ]) {
       await writeFile(join(folder, 'package.json'), JSON.stringify({...pkg, version}));
-      const client = new Client({name:'minecraft-mcp-version-check', version:'1'});
+      const {client} = await connectClient('minecraft-mcp-version-check', {server:join(folder, 'src/server.mjs')});
       try {
-        await client.connect(new StdioClientTransport({
-          command:process.execPath, args:[join(folder, 'src/server.mjs')],
-          env:Object.fromEntries(['MINECRAFT_MCP_URL','MINECRAFT_MCP_TOKEN'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),
-          stderr:'pipe'
-        }));
         assert.equal(client.getServerVersion().version, version);
         const response = await client.callTool({name:'execute', arguments:{code:'console.log(mcp.args.value);', args:{value:'compatible'}}});
         if (compatible) {

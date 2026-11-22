@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.*;
 import net.minecraft.network.chat.*;
 import com.mojang.blaze3d.platform.InputConstants;
+import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBImageWrite;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
@@ -42,12 +43,9 @@ public final class MinecraftMcpClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         INSTANCE = this;
         try {
-            try (InputStream in = getClass().getResourceAsStream("/minecraft-mcp-prelude.js")) {
-                prelude = new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8);
-            }
-            try (InputStream in = getClass().getResourceAsStream("/minecraft-mcp-bootstrap.js")) {
-                bootstrap = new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8);
-            }
+            var loader = getClass().getClassLoader();
+            prelude = IOUtils.resourceToString("minecraft-mcp-prelude.js", StandardCharsets.UTF_8, loader);
+            bootstrap = IOUtils.resourceToString("minecraft-mcp-bootstrap.js", StandardCharsets.UTF_8, loader);
             config = ClientConfig.load(configPath);
         } catch (Exception e) { startupError = e.getMessage(); config = new ClientConfig(); LOG.error("Could not load Minecraft MCP settings", e); }
         KeyMapping settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.minecraft_mcp.settings", InputConstants.KEY_F8, KeyMapping.Category.MISC));
