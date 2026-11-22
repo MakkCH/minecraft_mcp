@@ -1,7 +1,7 @@
 {
   "name": "minecraft-mcp",
   "version": "0.5.1",
-  "description": "Control your Minecraft client with JsMacros scripts, screenshots and player takeover. Includes the MCP server and companion Skill.",
+  "description": "Control your Minecraft client with JsMacrosCE scripts, screenshots and player takeover. Includes the MCP server and companion Skill.",
   "author": {"name": "Mak", "url": "https://github.com/MakkCH"},
   "license": "MIT",
   "keywords": ["minecraft", "jsmacros", "mcp", "automation"],
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Minecraft MCP",
     "shortDescription": "Play and inspect your Minecraft client",
-    "longDescription": "Connect to the Minecraft MCP client mod through a local stdio MCP server. Run JsMacros scripts, read output, capture the game view and report progress. The player can take over with /mcp stop. Requires Node.js 22+ and Minecraft with the companion mod and JsMacros. Running them on the same computer as your agent is recommended. Configure the URL and token in the agent MCP environment.",
+    "longDescription": "Connect to the Minecraft MCP client mod through a local stdio MCP server. Run JsMacrosCE scripts, read output, capture the game view and report progress. The player can take over with /mcp stop. Requires Node.js 22+ and Minecraft with the companion mod and JsMacrosCE. Running them on the same computer as your agent is recommended. Configure the URL and token in the agent MCP environment.",
     "developerName": "Mak",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],

@@ -14,7 +14,7 @@
   <a href="#gallery">Gallery</a> · <a href="#requirements">Requirements</a> · <a href="#installation">Installation</a> · <a href="#staying-in-control">Staying in control</a> · <a href="#remote-connection">Remote connection</a>
 </p>
 
-The agent controls your character with JsMacros scripts: it writes one, runs it, reads the output, takes a screenshot, and reports in chat. You watch from your own point of view and type `/mcp stop` whenever you want the controls back.
+The agent controls your character with JsMacrosCE scripts: it writes one, runs it, reads the output, takes a screenshot, and reports in chat. You watch from your own point of view and type `/mcp stop` whenever you want the controls back.
 
 ## Gallery
 
@@ -178,7 +178,7 @@ For Cursor, add this to `~/.cursor/mcp.json` or your project's `.cursor/mcp.json
 Good to know:
 
 - `npx -y @makkch/minecraft-mcp@latest` is meant to be run by your MCP client. Run it yourself in a terminal and you only get a process waiting for input.
-- `@latest` selects the version tagged `latest` on npm. To pin a version, replace it with a version number that is [compatible](#versions-and-compatibility) with your mod.
+- To pin the MCP server, replace `latest` in the package specifier with a version number that is [compatible](#versions-and-compatibility) with your mod.
 - The token gives control of your game. Keep it out of shared repositories.
 
 ### 4. Try it
@@ -216,7 +216,7 @@ If you already use the plugin and want to switch to the standalone setup above, 
 - `[AGENT]` messages appear only in your own chat. They are not sent to multiplayer servers.
 - The mod interface is in English.
 
-The mod adds no blocks, items, or entities, so removing it needs no changes to your save. What the agent does is as real as what you do: it changes your world and inventory.
+The agent’s actions change your world and inventory.
 
 ## Remote connection
 
@@ -283,6 +283,7 @@ mod/                  Fabric and NeoForge client mod
 tests/                Protocol tests and real-client integration tests
 scripts/              Developer utilities
 assets/               Icons, README media, gallery projects
+.claude-plugin/       Claude Code plugin metadata
 .codex-plugin/        Codex plugin metadata
 .mcp.json             MCP server launch configuration
 ```

@@ -3,7 +3,7 @@
   "id": "minecraft_mcp",
   "version": "${version}",
   "name": "Minecraft MCP",
-  "description": "Control your Minecraft client with JsMacros scripts, screenshots and player takeover.",
+  "description": "Control your Minecraft client with JsMacrosCE scripts, screenshots and player takeover.",
   "authors": ["Mak"],
   "contact": {"homepage": "https://github.com/MakkCH"},
   "license": "MIT",

@@ -14,13 +14,13 @@
   <a href="#作品展示">作品展示</a> · <a href="#系統需求">系統需求</a> · <a href="#安裝">安裝</a> · <a href="#掌握控制權">掌握控制權</a> · <a href="#remote-連線">Remote 連線</a>
 </p>
 
-Agent 透過 JsMacros 腳本操作你的遊戲角色：寫腳本、執行、看輸出、截圖、在聊天欄回報。你在自己的視角看著它玩，想接手時輸入 `/mcp stop`。
+Agent 用 JsMacrosCE 腳本操作你的角色。它會寫腳本、執行、看輸出、截圖，並在聊天欄回報。你在自己的視角看著它玩，想接手時輸入 `/mcp stop`。
 
 <a id="gallery"></a>
 
 ## 作品展示
 
-以下項目都是 Agent 透過 Minecraft MCP 完成的。[瀏覽全部](assets/projects/README.md)（詳細記錄為英文）。
+以下作品由 Agent 使用 Minecraft MCP 完成。[瀏覽全部](assets/projects/README.md)（詳細記錄為英文）。
 
 <table>
   <tr>
@@ -180,7 +180,7 @@ Cursor 加到 `~/.cursor/mcp.json` 或專案的 `.cursor/mcp.json`；Claude Desk
 幾點提醒：
 
 - `npx -y @makkch/minecraft-mcp@latest` 是給 MCP 客戶端執行的。自己在終端跑它，只會得到一個等待輸入的程序。
-- `@latest` 選用 npm 標記為 `latest` 的版本。想固定版本就換成明確的版本號，並確認它和模組[相容](#版本與相容性)。
+- 要固定 MCP server 版本，請將套件名稱後的 `latest` 換成與模組[相容](#版本與相容性)的版本號。
 - token 等同於遊戲的控制權，不要提交到共用的儲存庫。
 
 ### 4. 試試看
@@ -218,7 +218,7 @@ Cursor 加到 `~/.cursor/mcp.json` 或專案的 `.cursor/mcp.json`；Claude Desk
 - `[AGENT]` 訊息只顯示在你自己的聊天欄，不會傳到多人伺服器。
 - 模組介面目前只有英文。
 
-模組不新增任何方塊、物品或實體，移除時不需要處理存檔。但 Agent 的操作和你親手玩一樣，會真實影響世界和背包。
+Agent 的操作會改變你的世界和背包。
 
 ## Remote 連線
 
@@ -287,6 +287,7 @@ mod/                  Fabric 與 NeoForge 客戶端模組
 tests/                協定測試與真實客戶端整合測試
 scripts/              開發工具
 assets/               圖示、README 素材、展示項目
+.claude-plugin/       Claude Code 外掛資訊
 .codex-plugin/        Codex 外掛資訊
 .mcp.json             MCP server 啟動設定
 ```

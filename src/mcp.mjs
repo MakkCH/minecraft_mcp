@@ -49,7 +49,7 @@ export function createMcpServer({url, token}) {
     catch (error) { return {isError:true, content:[{type:'text', text:error.message}]}; }
   };
   server.registerTool('execute', {
-    description:'Run JS code OR a .js file in a fresh JsMacros context. Relative file paths resolve from the MCP working directory. Native JsMacros and installed mod Java APIs are available. console.log/print are captured. Waits up to wait_ms for the script body to finish, then returns a task ID and buffered output; retain the ID for read_output or stop when running or active. args is available as mcp.args. keep_alive retains the context after the script body returns; defaults to false. Reaching the wait deadline leaves the script running.',
+    description:'Run JS code OR a .js file in a fresh JsMacrosCE context. Relative file paths resolve from the MCP working directory. Native JsMacrosCE and installed mod Java APIs are available. console.log/print are captured. Waits up to wait_ms for the script body to finish, then returns a task ID and buffered output; retain the ID for read_output or stop when running or active. args is available as mcp.args. keep_alive retains the context after the script body returns; defaults to false. Reaching the wait deadline leaves the script running.',
     inputSchema:{code:z.string().optional(), file:z.string().optional(), args:scriptArgs.optional(), keep_alive:z.boolean().default(false), wait_ms:z.number().int().min(0).max(30000).default(1000)}
   }, safe(async ({code,file,args,keep_alive,wait_ms}) => {
     if ((code === undefined) === (file === undefined)) throw new Error('Provide exactly one of code or file');
@@ -64,7 +64,7 @@ export function createMcpServer({url, token}) {
     inputSchema:{task:z.string(), wait_ms:z.number().int().min(0).max(30000).default(0)}
   }, safe(async ({task,wait_ms}) => text(await request(`output?task=${encodeURIComponent(task)}&wait_ms=${wait_ms}`, undefined, wait_ms))));
   server.registerTool('stop', {
-    description:'Stop one MCP-owned JsMacros task, or all MCP tasks when task is omitted. Runs cleanup registered with mcp.track for the stopped tasks. Stopping all tasks also releases keys held in JsMacros.',
+    description:'Stop one MCP-owned JsMacrosCE task, or all MCP tasks when task is omitted. Runs cleanup registered with mcp.track for the stopped tasks. Stopping all tasks also releases keys held in JsMacrosCE.',
     inputSchema:{task:z.string().optional()}
   }, safe(async ({task}) => text(await request('command', {op:'stop',task}))));
   server.registerTool('screenshot', {

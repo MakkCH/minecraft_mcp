@@ -7,7 +7,7 @@
     {
       "name": "minecraft-mcp",
       "source": "./",
-      "description": "Control your Minecraft client with JsMacros scripts, screenshots and player takeover."
+      "description": "Control your Minecraft client with JsMacrosCE scripts, screenshots and player takeover."
     }
   ],
   "description": "Minecraft MCP server and companion Skill for Claude Code."
