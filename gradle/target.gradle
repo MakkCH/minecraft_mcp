@@ -4,21 +4,10 @@ ext.target = gradle.minecraftTargets[mc]
 ext.supportedVersions = target.consecutiveReleases ?: [mc]
 ext.legacy = mc.startsWith('1.')
 int javaRelease = legacy ? 21 : 25
-if (legacy) {
-    ext.ceCoordinate = "maven.modrinth:jsmacrosce:${jsmacrosce_beta}+${mc}-${platform}"
-    repositories.maven {
-        url = 'https://api.modrinth.com/maven'
-        content { includeModule 'maven.modrinth', 'jsmacrosce' }
-    }
-} else {
-    def ceModule = "jsmacrosce-${mc}-${platform}"
-    ext.ceCoordinate = "com.jsmacrosce:${ceModule}:${jsmacrosce_build}"
-    repositories.ivy {
-        url = 'https://github.com/JsMacrosCE/JsMacros/releases/download'
-        patternLayout { artifact 'v[revision]/[module]-[revision].[ext]' }
-        metadataSources { artifact() }
-        content { includeModule 'com.jsmacrosce', ceModule }
-    }
+ext.ceCoordinate = "maven.modrinth:jsmacrosce:${jsmacrosce_version}+${mc}-${platform}"
+repositories.maven {
+    url = 'https://api.modrinth.com/maven'
+    content { includeModule 'maven.modrinth', 'jsmacrosce' }
 }
 base.archivesName = "minecraft-mcp-${target.releaseGroup ?: mc}${platform == 'fabric' ? '' : '-neoforge'}"
 sourceSets.main.java.srcDir file("src/main/${platform}")
@@ -28,6 +17,7 @@ java.withSourcesJar()
 processResources {
     def params = [
         version: project.version,
+        ceVersion: jsmacrosce_version,
         minecraftVersionsJson: groovy.json.JsonOutput.toJson(supportedVersions),
         minecraftRange: supportedVersions.size() == 1 ? "[${mc}]" : "[${supportedVersions.first()},${supportedVersions.last()}]",
         javaRelease: javaRelease,

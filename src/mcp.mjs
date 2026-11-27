@@ -11,7 +11,7 @@ const scriptArgs = z.unknown().refine(value => value !== null && typeof value ==
 export function createMcpServer({url, token}) {
   let connected = false;
   const server = new McpServer({name:'minecraft_mcp', version:pkg.version}, {
-    instructions: "Controls the player's real Minecraft client. Player /mcp stop takes priority."
+    instructions: "Controls the player's real Minecraft client. The player can disable agent control with /mcp stop."
   });
   async function jsonRequest(path, body, timeout) {
     let response;

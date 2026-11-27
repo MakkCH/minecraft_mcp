@@ -97,13 +97,22 @@ test('real client: main-thread handoff, errors and mod discovery', {timeout:3000
     const dir = await mkdtemp(join(tmpdir(), 'mcp-cleanup-'));
     try {
       const path = join(dir, 'owned-by-task');
+      const listenerCount = async () => {
+        const result = await execute({code:'print(JsMacros.listeners("RecvMessage").size());'});
+        assert.equal(result.error, null);
+        return Number(result.output);
+      };
+      const before = await listenerCount();
       const owner = await execute({keep_alive:true, args:{path}, code:`
+        JsMacros.on("RecvMessage", JavaWrapper.methodToJava(() => {}));
         const file = mcp.track(new (Java.type('java.io.File'))(mcp.args.path), 'delete');
         file.createNewFile();
       `});
       assert.equal(owner.status, 'active', owner.error);
       await access(path);
+      assert.equal(await listenerCount(), before + 1);
       await call('stop', {task:owner.task});
+      assert.equal(await listenerCount(), before);
       await assert.rejects(access(path), {code:'ENOENT'});
     } finally { await rm(dir, {recursive:true, force:true}); }
 

@@ -210,8 +210,8 @@ public final class MinecraftMcpClient {
         try {
             if (ctx != null && !ctx.isContextClosed()) {
                 try {
-                    for (var entry : new ArrayList<>(ctx.eventListeners.entrySet()))
-                        JsMacrosClient.clientCore.eventRegistry.removeListener(entry.getValue(), entry.getKey());
+                    ctx.beginScriptStop();
+                    ctx.removeScriptListeners();
                 } finally { ctx.closeContext(); }
             }
         } finally { job.stopped(cancelled); }

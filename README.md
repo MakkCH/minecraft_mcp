@@ -57,7 +57,7 @@ Choose the JAR for your Minecraft version and loader. NeoForge builds include `-
 | --- | --- |
 | Loader | Fabric Loader 0.19.5+ with Fabric API, or NeoForge for your Minecraft version |
 | Java | Java 21 for 1.21.x, Java 25 for 26.x |
-| JsMacrosCE | 1.21.x: [2.0.0-beta.6](https://modrinth.com/mod/jsmacrosce/versions). 26.x: [2.0.0-dev-0cff1a8](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-dev-0cff1a8) for your game version and loader. Use its 26.1.2 build for the 26.1 group |
+| JsMacrosCE | [2.1.0](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.1.0) for your Minecraft version and loader. Use the 26.1.2 JAR for the 26.1 group |
 | Node.js | 22+ for the MCP server; 22.20+ for [Skills CLI](https://github.com/vercel-labs/skills) |
 | Agent | Codex, Claude Code, Claude Desktop, Cursor, or any client with stdio MCP support |
 | Baritone | Optional, strongly recommended for navigation and resource gathering |

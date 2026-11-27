@@ -59,7 +59,7 @@ Banner 場景由 GPT-6 Astra 使用 Minecraft MCP 在 Minecraft 中搭建並拍�
 | --- | --- |
 | 載入器 | Fabric Loader 0.19.5+ 和 Fabric API，或對應遊戲版本的 NeoForge |
 | Java | 1.21.x 用 Java 21，26.x 用 Java 25 |
-| JsMacrosCE | 1.21.x 用 [2.0.0-beta.6](https://modrinth.com/mod/jsmacrosce/versions)，26.x 用 [2.0.0-dev-0cff1a8](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.0.0-dev-0cff1a8)，選遊戲版本和載入器相符的 JAR，26.1 組用 26.1.2 |
+| JsMacrosCE | 安裝 [2.1.0](https://github.com/JsMacrosCE/JsMacros/releases/tag/v2.1.0)，選擇符合 Minecraft 版本和載入器的 JAR。26.1 系列使用 26.1.2 的 JAR |
 | Node.js | MCP server 需要 22+；[Skills CLI](https://github.com/vercel-labs/skills) 需要 22.20+ |
 | Agent | Codex、Claude Code、Claude Desktop、Cursor，或任何支援 stdio MCP 的客戶端 |
 | Baritone | 選用，強烈建議安裝，供 Agent 尋路及採集資源 |
