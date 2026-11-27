@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import pkg from '../package.json' with { type: 'json' };
 
 // JSON-RPC already constrains nested values to JSON. Preserve all object keys
@@ -44,39 +44,43 @@ export function createMcpServer({url, token}) {
     return jsonRequest(path, body, Math.max(20000, waitMs + 10000));
   }
   const text = result => ({content:[{type:'text', text:JSON.stringify(result)}]});
-  const safe = fn => async args => {
-    try { return await fn(args); }
-    catch (error) { return {isError:true, content:[{type:'text', text:error.message}]}; }
-  };
   server.registerTool('execute', {
     description:'Run JS code OR a .js file in a fresh JsMacrosCE context. Relative file paths resolve from the MCP working directory. Native JsMacrosCE and installed mod Java APIs are available. console.log/print are captured. Waits up to wait_ms for the script body to finish, then returns a task ID and buffered output; retain the ID for read_output or stop when running or active. args is available as mcp.args. keep_alive retains the context after the script body returns; defaults to false. Reaching the wait deadline leaves the script running.',
     inputSchema:{code:z.string().optional(), file:z.string().optional(), args:scriptArgs.optional(), keep_alive:z.boolean().default(false), wait_ms:z.number().int().min(0).max(30000).default(1000)}
-  }, safe(async ({code,file,args,keep_alive,wait_ms}) => {
+  }, async ({code,file,args,keep_alive,wait_ms}) => {
     if ((code === undefined) === (file === undefined)) throw new Error('Provide exactly one of code or file');
     if (file !== undefined) { file = resolve(file); code = await readFile(file, 'utf8'); }
     const body = {op:'execute', code, file, args, keep_alive};
     if (Buffer.byteLength(JSON.stringify(body)) > 1048576) throw new Error('Script and args exceed the 1 MiB request limit');
     const task = await request('command', body);
     return text(await request(`output?task=${encodeURIComponent(task.task)}&wait_ms=${wait_ms}&wait_for_completion=true`, undefined, wait_ms));
-  }));
+  });
   server.registerTool('read_output', {
     description:'Read and consume newly buffered output for a task, plus its native execution state. Use one reader per task. Overflow is marked inline as [ …N bytes truncated… ]. Errors include script stack traces and precede output. Waits until output arrives, the task ends or wait_ms elapses.',
     inputSchema:{task:z.string(), wait_ms:z.number().int().min(0).max(30000).default(0)}
-  }, safe(async ({task,wait_ms}) => text(await request(`output?task=${encodeURIComponent(task)}&wait_ms=${wait_ms}`, undefined, wait_ms))));
+  }, async ({task,wait_ms}) => text(await request(`output?task=${encodeURIComponent(task)}&wait_ms=${wait_ms}`, undefined, wait_ms)));
   server.registerTool('stop', {
     description:'Stop one MCP-owned JsMacrosCE task, or all MCP tasks when task is omitted. Runs cleanup registered with mcp.track for the stopped tasks. Stopping all tasks also releases keys held in JsMacrosCE.',
     inputSchema:{task:z.string().optional()}
-  }, safe(async ({task}) => text(await request('command', {op:'stop',task}))));
+  }, async ({task}) => text(await request('command', {op:'stop',task})));
   server.registerTool('screenshot', {
-    description:'Capture the actual Minecraft framebuffer including HUD, menus and overlays. Returns the image directly.', inputSchema:{}
-  }, safe(async () => {
+    description:'Capture the Minecraft framebuffer including HUD, menus and overlays. Returns the image directly. Pass file to also save the original image on the MCP server and return its absolute path.',
+    inputSchema:{file:z.string().min(1).optional().describe('New output file. Relative paths use the MCP working directory. Parent directories are created.')}
+  }, async ({file}) => {
     const result = await request('command', {op:'screenshot'});
     if (!['image/png', 'image/jpeg'].includes(result.mimeType) || typeof result.data !== 'string') throw new Error('Invalid screenshot response');
-    return {content:[{type:'image', mimeType:result.mimeType, data:result.data}]};
-  }));
+    const content = [{type:'image', mimeType:result.mimeType, data:result.data}];
+    if (file !== undefined) {
+      const path = resolve(file);
+      await mkdir(dirname(path), {recursive:true});
+      await writeFile(path, Buffer.from(result.data, 'base64'), {flag:'wx'});
+      content.push({type:'text', text:path});
+    }
+    return {content};
+  });
   server.registerTool('chat', {
     description:'Display a progress message in the player’s local Minecraft chat. The configured tag, name and colors are added automatically. Only the local player sees it.',
     inputSchema:{message:z.string().min(1).max(2000)}
-  }, safe(async ({message}) => text(await request('command', {op:'chat',message}))));
+  }, async ({message}) => text(await request('command', {op:'chat',message})));
   return server;
 }

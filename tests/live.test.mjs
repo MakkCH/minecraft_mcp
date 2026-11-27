@@ -1,27 +1,17 @@
 // Requires the real configured Minecraft client in a disposable local world.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../', import.meta.url));
-const transport = new StdioClientTransport({command:process.execPath,args:[root+'src/server.mjs'],env:Object.fromEntries(['MINECRAFT_MCP_URL','MINECRAFT_MCP_TOKEN'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),stderr:'pipe'});
-const client = new Client({name:'minecraft-mcp-live-check',version:'1.0.0'});
-async function call(name,args={}) {
-  const r = await client.callTool({name,arguments:args});
-  assert.notEqual(r.isError,true, JSON.stringify(r));
-  return r;
-}
-async function json(name,args) { return JSON.parse((await call(name,args)).content.find(c=>c.type==='text').text); }
-async function collect(result) {
-  let output=result.output;
-  for(let i=0;i<30 && result.status==='running';i++) {
-    result=await json('read_output',{task:result.task,wait_ms:1000}); output+=result.output;
-  }
-  return {...result,output};
-}
+import { connectClient, root } from './client.mjs';
+
 test('Minecraft: native execution, output, cancellation, Baritone movement, overlays, commands, chat and screenshot', {timeout:90000}, async () => {
-  await client.connect(transport);
+  const {client, call, json} = await connectClient('minecraft-mcp-live-check');
+  async function collect(result) {
+    let output=result.output;
+    for(let i=0;i<30 && result.status==='running';i++) {
+      result=await json('read_output',{task:result.task,wait_ms:1000}); output+=result.output;
+    }
+    return {...result,output};
+  }
   try {
     const running=await json('execute',{code:'console.log("FIRST"); Client.waitTick(30); console.log("SECOND");',wait_ms:0});
     const completed=await collect(running);
