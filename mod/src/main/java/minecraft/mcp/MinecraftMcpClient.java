@@ -13,6 +13,7 @@ import net.minecraft.network.chat.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBImageWrite;
+import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -173,18 +174,17 @@ public final class MinecraftMcpClient implements ClientModInitializer {
     }
     private void capture(Bridge.Request request) {
         ClientPlatform.capture(image -> {
-            // GPU capture occurs on the client; JPEG encoding/file I/O is off-thread.
             CompletableFuture.runAsync(() -> {
-                Path path = null;
-                try (image) {
-                    path = Files.createTempFile("minecraft-mcp-capture-", ".jpg");
+                var jpeg = new ByteArrayOutputStream();
+                try (image; var writer = STBIWriteCallback.create((context, data, size) -> {
+                    for (int i = 0; i < size; i++) jpeg.write(MemoryUtil.memGetByte(data + i));
+                })) {
                     var pixels = MemoryUtil.memByteBuffer(image.getPointer(), image.getWidth() * image.getHeight() * image.format().components());
-                    if (!STBImageWrite.stbi_write_jpg(path.toString(), image.getWidth(), image.getHeight(), image.format().components(), pixels, 90))
+                    if (STBImageWrite.stbi_write_jpg_to_func(writer, 0L, image.getWidth(), image.getHeight(), image.format().components(), pixels, 75) == 0)
                         throw new IOException("JPEG encoding failed");
-                    String data = Base64.getEncoder().encodeToString(Files.readAllBytes(path));
+                    String data = Base64.getEncoder().encodeToString(jpeg.toByteArray());
                     request.complete(Map.of("mimeType", "image/jpeg", "data", data));
                 } catch (Exception e) { request.complete(Bridge.error(e.toString())); }
-                finally { if (path != null) try { Files.deleteIfExists(path); } catch (IOException e) { LOG.warn("Capture cleanup failed", e); } }
             });
         });
     }
