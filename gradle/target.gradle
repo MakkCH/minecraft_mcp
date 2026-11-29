@@ -18,6 +18,7 @@ processResources {
     def params = [
         version: project.version,
         ceVersion: jsmacrosce_version,
+        ceNextMinor: jsmacrosce_version.tokenize('.').take(2).with { major, minor -> "${major}.${minor.toInteger() + 1}.0" },
         minecraftVersionsJson: groovy.json.JsonOutput.toJson(supportedVersions),
         minecraftRange: supportedVersions.size() == 1 ? "[${mc}]" : "[${supportedVersions.first()},${supportedVersions.last()}]",
         javaRelease: javaRelease,

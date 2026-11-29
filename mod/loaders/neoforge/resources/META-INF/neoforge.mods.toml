@@ -19,6 +19,6 @@ side="CLIENT"
 [[dependencies.minecraft_mcp]]
 modId="jsmacrosce"
 type="required"
-versionRange="[${ceVersion},2.2.0)"
+versionRange="[${ceVersion},${ceNextMinor})"
 ordering="AFTER"
 side="CLIENT"
