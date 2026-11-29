@@ -35,7 +35,7 @@ Use `mcp.mainThread(fn)` for game-thread mutations and consistent snapshots of r
 
 Simple getters can be read directly when a changing value is acceptable. Check the called API's thread requirements. Group related short mutations into one callback. Keep navigation polling, mining completion, I/O and expensive computation outside it. Use `Client.waitTick(n)` in the task script to yield between observations, never inside a main-thread callback.
 
-The helper captures the callback's result or error and dispatches through `Client.runOnMainThread(..., true, 5000)`. The final argument sets a 5,000-millisecond watchdog limit for the main-thread lock. The MCP tool wait deadline is separate. See the [JsMacrosCE implementation](https://github.com/JsMacrosCE/JsMacros/blob/v2.2.0/common/src/main/java/com/jsmacrosce/jsmacros/client/api/library/impl/FClient.java).
+The helper captures the callback's result or error and dispatches through `Client.runOnMainThread(..., true, 5000)`. The final argument sets a 5,000-millisecond watchdog limit for the main-thread lock. The MCP tool wait deadline is separate. See the [JsMacrosCE 2.3.0 implementation](https://github.com/JsMacrosCE/JsMacros/blob/v2.3.0/common/src/main/java/com/jsmacrosce/jsmacros/client/api/library/impl/FClient.java).
 
 From the script thread, the one-argument `Client.runOnMainThread(fn)` schedules the callback and returns. Use `mcp.mainThread(fn)` to wait for its result.
 

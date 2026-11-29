@@ -12,7 +12,9 @@ if (modId === null) {
   const result = {id: String(info.getId()), version: version(info), loader: fabric ? 'Fabric' : 'NeoForge', description: String(info.getDescription())};
   if (modId === 'minecraft') {
     const target = ['26.1', '26.1.1'].includes(result.version) ? '26.1.2' : result.version;
-    result.apiReference = `https://jsmacrosce.com/2.2.0/${target}/index.md`;
+    const ce = Client.getMod('jsmacrosce');
+    const ceMinor = ce ? version(ce).match(/^(\d+\.\d+)\.\d+/)?.[1] : undefined;
+    result.apiReference = `https://jsmacrosce.com/${ceMinor ?? '2.3'}.0/${target}/index.md`;
   }
   if (fabric) {
     const container = Java.type('net.fabricmc.loader.api.FabricLoader').getInstance().getModContainer(modId).get();

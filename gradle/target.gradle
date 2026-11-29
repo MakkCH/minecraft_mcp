@@ -4,7 +4,7 @@ ext.target = gradle.minecraftTargets[mc]
 ext.supportedVersions = target.consecutiveReleases ?: [mc]
 ext.legacy = mc.startsWith('1.')
 int javaRelease = legacy ? 21 : 25
-ext.ceCoordinate = "maven.modrinth:jsmacrosce:${jsmacrosce_version}+${mc}-${platform}"
+ext.ceCoordinate = "maven.modrinth:jsmacrosce:${jsmacrosce_min_version}+${mc}-${platform}"
 repositories.maven {
     url = 'https://api.modrinth.com/maven'
     content { includeModule 'maven.modrinth', 'jsmacrosce' }
@@ -17,7 +17,7 @@ java.withSourcesJar()
 processResources {
     def params = [
         version: project.version,
-        ceVersion: jsmacrosce_version,
+        ceMinVersion: jsmacrosce_min_version,
         ceNextMinor: jsmacrosce_version.tokenize('.').take(2).with { major, minor -> "${major}.${minor.toInteger() + 1}.0" },
         minecraftVersionsJson: groovy.json.JsonOutput.toJson(supportedVersions),
         minecraftRange: supportedVersions.size() == 1 ? "[${mc}]" : "[${supportedVersions.first()},${supportedVersions.last()}]",

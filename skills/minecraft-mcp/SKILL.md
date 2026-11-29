@@ -28,4 +28,4 @@ Return short JSON observations instead of Java object dumps. Keep durable state 
 - [marker.js](examples/marker.js): a tracked marker in front of the player.
 - [baritone-goto.js](examples/baritone-goto.js): move to `args: {x: 100, y: 64, z: 200}` with Baritone.
 
-Read [scripting.md](references/scripting.md) for file resolution, threading, output and resource lifetimes. For an unfamiliar API, [look up its signatures](references/mods.md) in the JsMacrosCE 2.2.0 reference, Minecraft mappings, or installed mod JAR.
+Read [scripting.md](references/scripting.md) for file resolution, threading, output and resource lifetimes. For an unfamiliar API, [look up its signatures](references/mods.md) in the JsMacrosCE 2.3.0 reference (2.2.0 for 2.2.x installs), Minecraft mappings, or installed mod JAR.
