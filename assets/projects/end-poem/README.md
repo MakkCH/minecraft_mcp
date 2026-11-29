@@ -4,7 +4,7 @@
 
 On **November 1–2, 2026**, a Codex agent running **`gpt-6-astra`** with **`high` reasoning effort** used Minecraft MCP to gather resources, reach the End, defeat the Ender Dragon and enter the End Poem. It wrote and revised its own JavaScript throughout the run: mining and trading, recovering equipment after deaths, building safer routes, and eventually timing bed explosions behind a protective wall.
 
-![The dragon egg and active exit portal after the final fight](images/exit-portal.png)
+![The dragon egg and active exit portal after the final fight](images/exit-portal.webp)
 
 *At about 8 hours 21 minutes, the dragon is defeated and the exit portal is open.*
 
@@ -46,15 +46,15 @@ The timeline combines timestamped task output, progress messages and the screens
 | 8:13–8:21 | Repaired the blast shield between attempts. Three more effective explosions reduced dragon health to **75.6 → 24.4 → 0**. |
 | 8:25 | Confirmed the **End Poem**, saved the final screenshot, then stopped automated actions. |
 
-![The activated End portal in the stronghold](images/end-portal.png)
+![The activated End portal in the stronghold](images/end-portal.webp)
 
 *At about 6 hours 8 minutes, the stronghold portal opens, with a respawn point and supplies nearby.*
 
-![The dragon taking damage above the protected bed-explosion position](images/bed-strategy.png)
+![The dragon taking damage above the protected bed-explosion position](images/bed-strategy.webp)
 
 *At about 8 hours 10 minutes, the first effective bed explosion deals about 52 damage to the dragon and less than one health point to the player.*
 
-![The End Poem displayed after entering the exit portal](images/end-poem.png)
+![The End Poem displayed after entering the exit portal](images/end-poem.webp)
 
 *The End Poem at about 8 hours 25 minutes.*
 

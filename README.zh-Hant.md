@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="Minecraft MCP 原始 logo 與遊戲實景：雪山下的石橋與河畔小屋" />
+  <img src="assets/banner.webp" width="100%" alt="Minecraft MCP 原始 logo 與遊戲實景：雪山下的石橋與河畔小屋" />
 </p>
 <h1 align="center">Minecraft MCP</h1>
 <p align="center">讓 AI Agent 操作你的 Minecraft 客戶端，隨時用 <code>/mcp stop</code> 接手。</p>
@@ -25,13 +25,13 @@ Agent 用 JsMacrosCE 腳本操作你的角色。它會寫腳本、執行、看�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.png" alt="擊敗終界龍後的龍蛋與返回傳送門" /></a>
+      <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.webp" alt="擊敗終界龍後的龍蛋與返回傳送門" /></a>
       <h3>從空背包到終末之詩</h3>
       <p>一個 Codex Agent（<code>gpt-6-astra</code>，<code>high</code> reasoning effort）從零開始收集資源、抵達終界、擊敗終界龍。過程中它自己編寫和修改 JavaScript：採礦、交易、死亡後撿回裝備、修安全路線，最後躲在防護牆後引爆床。</p>
       <p>Java 26.3，普通難度，約 8 小時 25 分鐘。<a href="assets/projects/end-poem/README.md">完整過程與復盤</a></p>
     </td>
     <td width="50%" valign="top">
-      <a href="assets/projects/f36/README.md"><img src="assets/projects/f36/images/cartless-core.png" alt="F36 無礦車單核心" /></a>
+      <a href="assets/projects/f36/README.md"><img src="assets/projects/f36/images/cartless-core.webp" alt="F36 無礦車單核心" /></a>
       <h3>F36：緊湊的 6 倍速界伏盒打包機</h3>
       <p>GPT-6 Astra 設計的 3×3×4 單物品界伏盒打包機。帶礦車的版本可以同高度、每三格平鋪。單核心獨立運作時不需要礦車。</p>
       <p>投影匯出自 Java 26.3。<a href="https://www.bilibili.com/video/BV1JBW76CEM5/">觀看影片</a> · <a href="assets/projects/f36/README.md">下載投影</a></p>

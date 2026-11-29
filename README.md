@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="Minecraft MCP logo over a gameplay capture of a stone bridge and riverside workshop beneath snowy hills" />
+  <img src="assets/banner.webp" width="100%" alt="Minecraft MCP logo over a gameplay capture of a stone bridge and riverside workshop beneath snowy hills" />
 </p>
 <h1 align="center">Minecraft MCP</h1>
 <p align="center">Let an AI agent play in your Minecraft client. Take over with <code>/mcp stop</code>.</p>
@@ -23,13 +23,13 @@ Everything here was done by an agent through Minecraft MCP. [Browse all projects
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.png" alt="The dragon egg and active exit portal after the final fight" /></a>
+      <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.webp" alt="The dragon egg and active exit portal after the final fight" /></a>
       <h3>From an empty inventory to the End Poem</h3>
       <p>A Codex agent (<code>gpt-6-astra</code>, <code>high</code> reasoning effort) started with nothing, gathered resources, reached the End, and defeated the Ender Dragon. It wrote and revised its own JavaScript along the way: mining, trading, recovering gear after deaths, building safer routes, and finally setting off beds from behind a wall.</p>
       <p>Java 26.3, Normal difficulty, about 8 hours 25 minutes. <a href="assets/projects/end-poem/README.md">Full run and retrospective</a></p>
     </td>
     <td width="50%" valign="top">
-      <a href="assets/projects/f36/README.md"><img src="assets/projects/f36/images/cartless-core.png" alt="The F36 cartless loader core" /></a>
+      <a href="assets/projects/f36/README.md"><img src="assets/projects/f36/images/cartless-core.webp" alt="The F36 cartless loader core" /></a>
       <h3>F36: a compact 6× shulker box loader</h3>
       <p>A 3×3×4 single-item shulker box loader designed by GPT-6 Astra. Modules with minecarts tile every three blocks at the same height. A single module runs without a minecart.</p>
       <p>Schematics exported from Java 26.3. <a href="https://www.bilibili.com/video/BV1JBW76CEM5/">Watch the video</a> · <a href="assets/projects/f36/README.md">Download the schematics</a></p>

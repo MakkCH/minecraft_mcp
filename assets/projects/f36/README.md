@@ -6,7 +6,7 @@ A single-item 6× loader that fits in 3×3×4 including piston movement. Carted 
 
 GPT-6 Astra developed the design in Minecraft Java 26.3 through Minecraft MCP; Mak set the requirements and reviewed the prototypes. The finished machine uses vanilla mechanics.
 
-![The cartless F36 core in Minecraft](images/cartless-core.png)
+![The cartless F36 core in Minecraft](images/cartless-core.webp)
 
 *The standalone cartless core. The waterway and external storage are outside the 3×3×4 core.*
 
