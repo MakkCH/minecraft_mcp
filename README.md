@@ -41,7 +41,7 @@ The banner scene was built and captured in Minecraft by GPT-6 Astra using Minecr
 
 ## Requirements
 
-Choose the JAR for your Minecraft version and loader. NeoForge builds include `-neoforge` in the filename.
+Choose the `-fabric` or `-neoforge` JAR for your Minecraft version group (`minecraft-mcp-<version>+<group>-<loader>.jar`).
 
 | Minecraft Java Edition | JAR group |
 | --- | --- |

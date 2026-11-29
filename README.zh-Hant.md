@@ -43,7 +43,7 @@ Banner 場景由 GPT-6 Astra 使用 Minecraft MCP 在 Minecraft 中搭建並拍�
 
 ## 系統需求
 
-依 Minecraft 版本和載入器選 JAR。NeoForge 版的檔名含有 `-neoforge`。
+依 Minecraft 版本組別和載入器選擇對應的 JAR（`minecraft-mcp-<版本>+<組別>-<載入器>.jar`）。
 
 | Minecraft Java 版 | JAR 組別 |
 | --- | --- |

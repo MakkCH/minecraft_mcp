@@ -9,7 +9,8 @@ repositories.maven {
     url = 'https://api.modrinth.com/maven'
     content { includeModule 'maven.modrinth', 'jsmacrosce' }
 }
-base.archivesName = "minecraft-mcp-${target.releaseGroup ?: mc}${platform == 'fabric' ? '' : '-neoforge'}"
+base.archivesName = 'minecraft-mcp'
+def modArchiveVersion = "${project.version}+${target.releaseGroup ?: mc}-${platform}"
 sourceSets.main.java.srcDir file("src/main/${platform}")
 sourceSets.main.resources.srcDir rootProject.file("mod/loaders/${platform}/resources")
 java.toolchain.languageVersion = JavaLanguageVersion.of(javaRelease)
@@ -28,4 +29,11 @@ processResources {
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand params }
     from(rootProject.file('assets/icon.png')) { into 'assets/minecraft_mcp' }
 }
-tasks.withType(Jar).configureEach { from(rootProject.file('LICENSE')) }
+tasks.withType(Jar).configureEach {
+    archiveVersion = modArchiveVersion
+    from(rootProject.file('LICENSE'))
+}
+if (legacy && platform == 'fabric') {
+    tasks.named('remapJar') { archiveVersion = modArchiveVersion }
+    tasks.named('remapSourcesJar') { archiveVersion = modArchiveVersion }
+}
