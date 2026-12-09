@@ -22,6 +22,14 @@ Everything here was done by an agent through Minecraft MCP. [Browse all projects
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <a href="assets/projects/atm10-sky/README.md"><img src="assets/projects/atm10-sky/images/atm-star.webp" width="854" alt="The first ATM Star in MarblePath01's survival inventory" /></a>
+      <h3>An AI agent earned the ATM Star in 127 hours</h3>
+      <p>The world's first known AI-agent run from a fresh ATM10 sky island to an ATM Star. GPT-6.2-Sol built factories, recovered from disasters and defeated the Chaos Guardian using Minecraft MCP.</p>
+      <p>ATM10: To the Sky 2.4.0 · December 1–6, 2026. <a href="assets/projects/atm10-sky/README.md">The run, screenshots and world save</a></p>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.webp" alt="The dragon egg and active exit portal after the final fight" /></a>
       <h3>From an empty inventory to the End Poem</h3>

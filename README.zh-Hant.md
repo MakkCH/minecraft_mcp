@@ -24,6 +24,14 @@ Agent 用 JsMacrosCE 腳本操作你的角色。它會寫腳本、執行、看�
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <a href="assets/projects/atm10-sky/README.md"><img src="assets/projects/atm10-sky/images/atm-star.webp" width="854" alt="MarblePath01 生存背包裡的第一顆 ATM Star" /></a>
+      <h3>AI 用 127 小時，從空島做到 ATM Star</h3>
+      <p>全球首個已知由 AI Agent 從全新 ATM10 空島取得 ATM Star 的紀錄。GPT-6.2-Sol 使用 Minecraft MCP 建造產線、從災難中復原，並擊敗混沌守衛。</p>
+      <p>ATM10: To the Sky 2.4.0 · 2026 年 12 月 1–6 日。<a href="assets/projects/atm10-sky/README.md">通關紀錄、截圖與世界存檔</a></p>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="assets/projects/end-poem/README.md"><img src="assets/projects/end-poem/images/exit-portal.webp" alt="擊敗終界龍後的龍蛋與返回傳送門" /></a>
       <h3>從空背包到終末之詩</h3>
